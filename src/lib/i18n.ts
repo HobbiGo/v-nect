@@ -78,7 +78,24 @@ const DICT: Record<Lang, Record<string,string>> = {
     globalCol:"🌍 글로벌 컬렉션", idCol:"🇮🇩 인도네시아산", cnCol:"🇨🇳 중국산", jpCol:"🇯🇵 일본산", krCol:"🇰🇷 한국산", usCol:"🇺🇸 미국산", vnCol:"🇻🇳 베트남산",
   },
 };
-export function t(lang:Lang, key:string){ return DICT[lang]?.[key] ?? DICT["id"][key] ?? key; }
+
+const EXTRA: Record<Lang, Record<string,string>> = {
+  id:{ explore:"Jelajahi", feed:"Feed", community:"Komunitas", market:"Market", home:"Beranda", exploreAll:"Explore All →", watchFeed:"Watch Feed" },
+  en:{ explore:"Explore", feed:"Feed", community:"Community", market:"Market", home:"Home", exploreAll:"Explore All →", watchFeed:"Watch Feed" },
+  zh:{ explore:"探索", feed:"动态", community:"社区", market:"市场", home:"首页", exploreAll:"探索全部 →", watchFeed:"观看动态" },
+  ja:{ explore:"探索", feed:"フィード", community:"コミュニティ", market:"マーケット", home:"ホーム", exploreAll:"すべて見る →", watchFeed:"フィードを見る" },
+  ko:{ explore:"탐색", feed:"피드", community:"커뮤니티", market:"마켓", home:"홈", exploreAll:"전체 보기 →", watchFeed:"피드 보기" },
+};
+export function t(a:any, b?:any): string {
+  // Support BOTH orders: t(lang,key) AND t(key,lang) - old TopNav uses t("explore", lang)
+  let lang: Lang = "id"; let key = "";
+  const isLang = (x:any)=> x==="id"||x==="en"||x==="zh"||x==="ja"||x==="ko";
+  if (isLang(a) && typeof b==="string"){ lang = a; key = b; }
+  else if (typeof a==="string" && isLang(b)){ key = a; lang = b; }
+  else if (typeof a==="string" && !b){ key = a; try{ const s = localStorage.getItem("voinnect_lang"); if(isLang(s)) lang = s as Lang; }catch(e){} }
+  else { key = String(a||""); }
+  return (DICT[lang] && DICT[lang][key]) || (EXTRA[lang] && EXTRA[lang][key]) || DICT["id"][key] || EXTRA["id"][key] || key;
+}
 const Ctx = createContext<{lang:Lang; setLang:(l:Lang)=>void}>({lang:"id", setLang:()=>{}});
 export function LangProvider({children}:{children:ReactNode}){
   const [lang,setLangState] = useState<Lang>(()=>{
@@ -107,7 +124,7 @@ export const setLanguage = setLangGlobal;
 
 // ---- V3: Super compat - export SEMUA nama yang mungkin dipakai file lama ----
 // Biar tidak error lagi "has no exported member 'xxx'" - semua alias ada di sini
-export function translate(lang:Lang, key:string){ return t(lang, key); }
+export function translate(a:any, b?:any){ return (t as any)(a,b); }
 export function useTranslation(){ const { lang, setLang } = useLang(); return { lang, setLang, t: (k:string)=>t(lang,k), translate: (k:string)=>t(lang,k) }; }
 export const LanguageProvider = LangProvider;
 export const LangContext = Ctx;
