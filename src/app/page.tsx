@@ -56,7 +56,7 @@ export default function Home(){
 
     {/* HERO - Connect Beyond Boundaries - bersih, tanpa bar dobel */}
     <div style={{maxWidth:1080,margin:"0 auto",padding:14}}>
-      <div style={{background:"linear-gradient(135deg,#0A1A33 0%,#1E3A8A 100%)",borderRadius:22,padding:24,display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:20,color:"#fff",overflow:"hidden"}}>
+      <div style={{background:"linear-gradient(135deg,#0A1A33 0%,#1E3A8A 100%)",borderRadius:22,padding:24,display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:20,alignItems:"center",color:"#fff",overflow:"hidden"}}>
         <div>
           <div style={{fontSize:11,letterSpacing:2,fontWeight:800,color:"#FFB37A"}}>VOINNECT • GLOBAL B2B MARKETPLACE</div>
           <h1 style={{fontSize:36,lineHeight:1.1,margin:"12px 0 10px",fontWeight:900}}>{T("Connect Beyond Boundaries","Connect Beyond Boundaries","超越边界","境界を超えてつながる","경계를 넘어 연결")}</h1>
@@ -67,12 +67,11 @@ export default function Home(){
           </div>
           {isLogin && <div style={{marginTop:12,fontSize:13}}>🛒 {T("Keranjang","Cart","购物车","カート","장바구니")}: {cart} • {T("Selamat datang kembali","Welcome back","欢迎回来","おかえりなさい","다시 오신 것을 환영합니다")}, {userName}</div>}
         </div>
-        {/* LOGO BARU - nyatu warna website, bukan kotak putih lagi */}
-        <div style={{background:"transparent",borderRadius:16,padding:8,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center"}}>
-          <img src="/images/logonew-v-nect.png" style={{width:"100%",maxWidth:340,height:"auto",objectFit:"contain",filter:"drop-shadow(0 12px 24px rgba(0,0,0,0.35))"}} alt="V-NECT Logo" onError={(e:any)=>{ e.target.style.display="none"; }} />
-          <div style={{color:"#fff",fontWeight:800,marginTop:8,fontSize:14}}>VOINNECT • Global B2B Hub</div>
-          <div style={{color:"rgba(255,255,255,0.8)",fontSize:12,marginTop:4}}>Chat • Meet • Trade — All in One</div>
-          <div style={{display:"flex",gap:8,marginTop:12,width:"100%"}}><button onClick={()=>doBuy(posts[0])} style={{background:"#FF6A00",color:"#fff",border:"none",borderRadius:999,padding:"10px 14px",fontWeight:900,cursor:"pointer",flex:1}}>Beli — Rp 185.000</button><a href="/v-market" style={{background:"#fff",color:"#0A1A33",textDecoration:"none",padding:"10px 14px",borderRadius:999,fontWeight:800,fontSize:13,textAlign:"center",flex:1}}>Lihat Market →</a></div>
+        {/* LOGO BARU - tengah, nyatu warna website, TANPA HARGA */}
+        <div style={{background:"transparent",borderRadius:16,padding:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",alignSelf:"center"}}>
+          <img src="/images/logonew-v-nect.png" style={{width:"100%",maxWidth:380,height:"auto",objectFit:"contain",filter:"drop-shadow(0 12px 24px rgba(0,0,0,0.35))"}} alt="V-NECT Logo" onError={(e:any)=>{ e.target.style.display="none"; }} />
+          <div style={{color:"#fff",fontWeight:800,marginTop:2,fontSize:14}}>VOINNECT • Global B2B Hub</div>
+          <div style={{color:"rgba(255,255,255,0.8)",fontSize:12,marginTop:2}}>Chat • Meet • Trade — All in One</div>
         </div>
       </div>
 
