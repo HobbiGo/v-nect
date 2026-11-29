@@ -1,8 +1,8 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect } from "react";
-// i18n PUSAT v5 FIX BUILD - Versi .ts TANPA JSX, jadi bisa dipaste ke src/lib/i18n.ts dan Vercel tidak Failed lagi
-// Isi translate SAMA PERSIS kayak v5, cuma LangProvider + LangFlags ditulis pakai React.createElement, bukan <...>
+// i18n PUSAT v5.1 FIX BUILD - Tambah getLang biar Footer.tsx tidak Failed lagi. SAMA kayak v5, + getLang + setLangGlobal
 export type Lang = "id"|"en"|"zh"|"ja"|"ko";
+export const LANGS: Lang[] = ["id","en","zh","ja","ko"];
 const DICT: Record<string, Record<Lang,string>> = {
   feedTitle:{id:"Business Feed",en:"Business Feed",zh:"商业动态",ja:"ビジネスフィード",ko:"비즈니스 피드"},
   marketTitle:{id:"Market",en:"Market",zh:"市场",ja:"マーケット",ko:"마켓"},
@@ -47,15 +47,22 @@ const DICT: Record<string, Record<Lang,string>> = {
   notTested:{id:"Belum Tes",en:"Not Tested",zh:"未测试",ja:"未テスト",ko:"테스트 안 함"},
   tested:{id:"Sudah Tes",en:"Tested",zh:"已测试",ja:"テスト済み",ko:"테스트 완료"},
 };
+// --- getLang / setLangGlobal: dibaca Footer.tsx lama, harus ada biar build tidak Failed ---
+export function getLang(): Lang { try{ const s = localStorage.getItem("voinnect_lang") as Lang; if(s && ["id","en","zh","ja","ko"].includes(s)) return s; }catch{} return "id"; }
+export function setLangGlobal(l:Lang){ try{ localStorage.setItem("voinnect_lang", l); }catch{} }
+export function getLangLabel(l:Lang){ return l==="id"?"Indonesia":l==="en"?"English":l==="zh"?"Chinese":l==="ja"?"Japanese":"Korean"; }
 const Ctx = createContext<{lang:Lang; setLang:(l:Lang)=>void}>({lang:"id", setLang:()=>{}});
 export function LangProvider({children}:{children:React.ReactNode}){
   const [lang,setLang] = useState<Lang>("id");
-  useEffect(()=>{ try{ const s = localStorage.getItem("voinnect_lang") as Lang; if(s && ["id","en","zh","ja","ko"].includes(s)) setLang(s); }catch{} },[]);
-  const set = (l:Lang)=>{ setLang(l); try{ localStorage.setItem("voinnect_lang", l); }catch{} };
+  useEffect(()=>{ setLang(getLang()); },[]);
+  const set = (l:Lang)=>{ setLang(l); setLangGlobal(l); };
   return React.createElement(Ctx.Provider, {value:{lang, setLang:set}}, children);
 }
 export function useLang(){ return useContext(Ctx); }
 export function t(lang:Lang, key:string): string { const d = (DICT as any)[key]; if(!d) return key; return d[lang] || d["id"] || key; }
+// Alias biar file lama yang manggil nama lain tetap jalan
+export const translate = t;
+export const useTranslation = useLang;
 export function LangFlags(){
   const { lang, setLang } = useLang();
   const flags: {l:Lang; f:string; label:string}[] = [{l:"id",f:"🇮🇩",label:"Indonesia"},{l:"en",f:"🇺🇸",label:"English"},{l:"zh",f:"🇨🇳",label:"Chinese"},{l:"ja",f:"🇯🇵",label:"Japanese"},{l:"ko",f:"🇰🇷",label:"Korean"}];
@@ -63,3 +70,4 @@ export function LangFlags(){
     flags.map(x=> React.createElement("button", {key:x.l, title:x.label, onClick:()=>setLang(x.l), style:{border: lang===x.l ? "2px solid #FF6A00" : "1px solid rgba(255,255,255,0.4)", background: lang===x.l ? "#fff" : "rgba(255,255,255,0.15)", borderRadius:999, cursor:"pointer", fontSize:16, padding:"4px 6px", lineHeight:1}}, x.f))
   );
 }
+export default LangProvider;
