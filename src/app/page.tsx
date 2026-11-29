@@ -20,7 +20,7 @@ export default function HomeKeren(){
   const [showComments,setShowComments]=useState<Record<number,boolean>>({});
   const [commentText,setCommentText]=useState<Record<number,string>>({});
   const [comments,setComments]=useState<Record<number,string[]>>({});
-  useEffect(()=>{ try{ const logged=localStorage.getItem("voinnect_login"); const n=localStorage.getItem("voinnect_name"); if(n) setUserName(n); if(logged!=="1" && !localStorage.getItem("voinnect_logged_in")){ /* demo: tetap tampil login biar sesuai gambar */ } }catch{} },[]);
+  useEffect(()=>{ try{ document.title="V-NECT — Global B2B Marketplace"; }catch{} try{ const logged=localStorage.getItem("voinnect_login"); const n=localStorage.getItem("voinnect_name"); if(n) setUserName(n); if(logged!=="1" && !localStorage.getItem("voinnect_logged_in")){ /* demo: tetap tampil login biar sesuai gambar */ } }catch{} },[]);
   function doLogout(){ setIsLogin(false); try{ localStorage.removeItem("voinnect_login"); localStorage.removeItem("voinnect_logged_in"); }catch{} }
   function toggleLike(id:number){ setLiked(p=>({...p,[id]:!p[id]})); setPosts(ps=>ps.map(x=>x.id===id?{...x, likes: x.likes + (liked[id]?-1:1)}:x)); }
   function doBuy(p:any){ setCart(c=>c+1); alert("Masuk Keranjang: "+p.name+" — "+p.price); }
@@ -36,13 +36,13 @@ export default function HomeKeren(){
     `}</style>
     {/* SIDEBAR KIRI - persis gambar */}
     <div className="sidebar">
-      <div style={{textAlign:"center",padding:"8px 0 16px"}}><img src="/images/logonew-v-nect.png" style={{width:110,height:"auto",objectFit:"contain"}} alt="v-nect" /><div style={{fontSize:22,fontWeight:900,marginTop:2}}>v-nect</div><div style={{fontSize:9,letterSpacing:2,opacity:0.7}}>GLOBAL BUSINESS ECOSYSTEM</div></div>
+      <div style={{textAlign:"center",padding:"8px 0 16px"}}><img src="/images/V-NECT-logo.png" onError={(e:any)=>{e.currentTarget.style.display="none";}} style={{width:110,height:"auto",objectFit:"contain"}} alt="v-nect" /><div style={{fontSize:22,fontWeight:900,marginTop:2}}>v-nect</div><div style={{fontSize:9,letterSpacing:2,opacity:0.7}}>GLOBAL BUSINESS ECOSYSTEM</div></div>
       <a href="/" style={{background:"#1E3A8A",color:"#fff",textDecoration:"none",padding:"10px 12px",borderRadius:12,fontWeight:800,fontSize:14}}>🏠 Home</a>
       <a href="#feed" style={{color:"#fff",textDecoration:"none",padding:"10px 12px",borderRadius:12,fontSize:14}}>🧭 Explore</a>
       <a href="/v-circle" style={{color:"#fff",textDecoration:"none",padding:"10px 12px",borderRadius:12,fontSize:14}}>👥 Community</a>
       <a href="/v-market" style={{color:"#fff",textDecoration:"none",padding:"10px 12px",borderRadius:12,fontSize:14}}>💼 Business</a>
       <a href="/v-hub" style={{color:"#fff",textDecoration:"none",padding:"10px 12px",borderRadius:12,fontSize:14}}>⋮⋮ More ›</a>
-      <div style={{marginTop:16,background:"linear-gradient(135deg,#0A1A33,#1E3A8A)",borderRadius:14,padding:12}}><img src="/images/logonew-v-nect.png" style={{width:"100%",borderRadius:10}} alt="" /><div style={{fontSize:12,fontWeight:800,marginTop:8}}>Connect Beyond Boundaries.</div></div>
+      <div style={{marginTop:16,background:"linear-gradient(135deg,#0A1A33,#1E3A8A)",borderRadius:14,padding:12}}><div style={{fontSize:12,fontWeight:800}}>Connect Beyond Boundaries.</div></div>
     </div>
     {/* KANAN - top + hero + feed */}
     <div style={{flex:1,minWidth:0,padding:12}}>
@@ -57,7 +57,7 @@ export default function HomeKeren(){
       {/* HERO - serigala + globe persis gambar */}
       <div className="hero-keren" style={{marginTop:12,background:"linear-gradient(135deg,#040B1E 0%,#0A1A33 55%,#0B2A6B 100%)",border:"1px solid rgba(255,255,255,0.12)",padding:22,display:"grid",gridTemplateColumns:"1.1fr 1fr",gap:16,alignItems:"center"}}>
         <div><div style={{fontSize:11,letterSpacing:2,opacity:0.8}}>V-NECT • GLOBAL B2B MARKETPLACE</div><h1 style={{fontSize:36,lineHeight:1.05,margin:"12px 0",fontWeight:900}}>Connect Beyond<br/><span style={{color:"#38BDF8"}}>Boundaries.</span></h1><p style={{fontSize:13,lineHeight:1.6,opacity:0.85,margin:0}}>Your all-in-one global B2B hub to chat, meet, and trade. Find verified suppliers, negotiate with real-time translation, request samples, and close deals — all without switching apps.</p><div style={{display:"flex",gap:10,marginTop:16,flexWrap:"wrap"}}><a href="#feed" style={{background:"#2563EB",color:"#fff",textDecoration:"none",padding:"11px 18px",borderRadius:999,fontWeight:900,fontSize:13}}>Explore Business Feed →</a><a href="/v-meet" style={{background:"rgba(255,255,255,0.12)",color:"#fff",textDecoration:"none",padding:"11px 18px",borderRadius:999,fontWeight:800,fontSize:13}}>▶ Watch Demo</a></div><div style={{display:"flex",gap:14,marginTop:14,fontSize:12,opacity:0.85,flexWrap:"wrap"}}><span>🌐 Global Network</span><span>🛡 Trusted & Secure</span><span>⚡ Real-Time Connect</span></div></div>
-        <div style={{position:"relative",textAlign:"center"}}><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&q=80" style={{width:"100%",borderRadius:16,opacity:0.9}} alt="" /><img src="/images/logonew-v-nect.png" style={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",width:"62%",filter:"drop-shadow(0 16px 32px rgba(0,0,0,0.6))"}} alt="v-nect wolf" /></div>
+        <div style={{position:"relative",textAlign:"center"}}><img src="/images/globe-network-transparent.png" style={{width:"100%",borderRadius:16,opacity:0.9}} alt="" /><img src="/images/V-NECT-logo.png" style={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",width:"62%",filter:"drop-shadow(0 16px 32px rgba(0,0,0,0.6))",background:"transparent"}} onError={(e:any)=>{e.currentTarget.style.display="none";}} alt="v-nect wolf" /></div>
       </div>
       {/* FEED */}
       <div id="feed" style={{marginTop:16}}>
