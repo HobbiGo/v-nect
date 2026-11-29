@@ -30,7 +30,7 @@ export default function Home(){
   function toggleLike(id:number){ setLiked(p=>({...p,[id]:!p[id]})); setPosts(ps=>ps.map(x=>x.id===id?{...x, likes: x.likes + (liked[id]?-1:1)}:x)); }
   function addComment(id:number){ const txt=(commentText[id]||"").trim(); if(!txt){ if(!isLogin){ alert("Sign In dulu untuk Comment!"); } return; } setComments(p=>({...p,[id]:[...(p[id]||[]), txt]})); setCommentText(p=>({...p,[id]:""})); setPosts(ps=>ps.map(x=>x.id===id?{...x, comments: x.comments+1}:x)); }
   function doBuy(p:any){ if(!isLogin){ alert("Sign In dulu untuk Beli!"); return; } setCart(c=>c+1); alert(`Ditambah ke Keranjang: ${p.text.slice(0,30)}... — ${p.price}`); }
-  function doShare(p:any){ const link = location.origin + "/#post-" + p.id; try{ navigator.clipboard.writeText(link); alert("Link Post tersalin!"); }catch{ alert(link); } setPosts(ps=>ps.map(x=>x.id===id?{...x, likes: x.likes}:x)); }
+  function doShare(p:any){ const link = location.origin + "/#post-" + p.id; try{ navigator.clipboard.writeText(link); alert("Link Post tersalin!"); }catch{ alert(link); } setPosts(ps=>ps.map(x=>x.id===p.id?{...x, likes: x.likes}:x)); }
 
   const flag = (code:any, emoji:string) => <button key={code} onClick={()=>setLang(code)} style={{background: lang===code ? "#FF6A00" : "transparent", border:"none", borderRadius:999, padding:4, fontSize:18, cursor:"pointer", lineHeight:1}}>{emoji}</button>;
   const T = (id:string, en:string, zh:string, ja:string, ko:string) => lang==="id"?id:lang==="en"?en:lang==="zh"?zh:lang==="ja"?ja:ko;
