@@ -57,7 +57,7 @@ export default function Home(){
     {/* HEADER - 2 keadaan, tidak dicampur */}
     <div style={{background:"#0A1A33",color:"#fff",position:"sticky",top:0,zIndex:50}}>
       <div style={{maxWidth:1080,margin:"0 auto",padding:"12px 14px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
-        <a href="/" style={{textDecoration:"none",color:"#fff",fontSize:22,fontWeight:900,letterSpacing:0.5}}>VN<span style={{color:"#FF6A00"}}>NECT</span></a>
+        <a href="/" style={{textDecoration:"none",color:"#fff",fontSize:22,fontWeight:900,letterSpacing:0.5}}>V<span style={{color:"#FF6A00"}}>NECT</span></a>
         <div style={{display:"flex",gap:14,fontSize:13,fontWeight:700,flexWrap:"wrap"}}><a href="#feed" style={{color:"#fff",textDecoration:"none"}}>{T("Business Feed","Business Feed","商业动态","ビジネスフィード","비즈니스 피드")}</a><a href="/v-market" style={{color:"#fff",textDecoration:"none"}}>{T("Market","Market","市场","マーケット","마켓")}</a><a href="/v-meet" style={{color:"#fff",textDecoration:"none"}}>{T("Voice & Video Meetings","Voice & Video Meetings","语音视频会议","音声・ビデオ会議","음성 및 영상 회의")}</a><a href="/v-hub" style={{color:"#fff",textDecoration:"none"}}>Hub</a><a href="/v-circle" style={{color:"#fff",textDecoration:"none"}}>Circle</a></div>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
           <span style={{display:"flex",gap:2}}>{flag("id","🇮🇩")}{flag("en","🇺🇸")}{flag("zh","🇨🇳")}{flag("ja","🇯🇵")}{flag("ko","🇰🇷")}</span>
