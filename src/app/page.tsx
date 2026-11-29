@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
-// HOME FINAL - File: src/app/page.tsx - paste total - 1x deploy
+// HOME FINAL + LOGO + BENDERA FIX - File: src/app/page.tsx - paste total - jam diganti logo, bendera fix
 // Header 2 keadaan: Login = Nama + Sign Out aja. Logout = Sign In + Create Free Account aja.
 // Hero: Connect Beyond Boundaries - persis visual OK. Bar dobel Account Insights DIHAPUS.
 // Business Feed: REAL LIVE + SCROLL ke bawah, Like/Comment/Share/Beli hidup.
@@ -32,7 +32,7 @@ export default function Home(){
   function doBuy(p:any){ if(!isLogin){ alert("Sign In dulu untuk Beli!"); return; } setCart(c=>c+1); alert(`Ditambah ke Keranjang: ${p.text.slice(0,30)}... — ${p.price}`); }
   function doShare(p:any){ const link = location.origin + "/#post-" + p.id; try{ navigator.clipboard.writeText(link); alert("Link Post tersalin!"); }catch{ alert(link); } setPosts(ps=>ps.map(x=>x.id===p.id?{...x, likes: x.likes}:x)); }
 
-  const flag = (code:any, emoji:string) => <button key={code} onClick={()=>setLang(code)} style={{background: lang===code ? "#FF6A00" : "transparent", border:"none", borderRadius:999, padding:4, fontSize:18, cursor:"pointer", lineHeight:1}}>{emoji}</button>;
+  const flag = (code:any, emoji:string) => <button key={code} onClick={()=>{ setLang(code); try{ localStorage.setItem("voinnect_lang", code); document.documentElement.lang = code; }catch{} }} style={{background: lang===code ? "#FF6A00" : "transparent", border:"none", borderRadius:999, padding:4, fontSize:18, cursor:"pointer", lineHeight:1}}>{emoji}</button>;
   const T = (id:string, en:string, zh:string, ja:string, ko:string) => lang==="id"?id:lang==="en"?en:lang==="zh"?zh:lang==="ja"?ja:ko;
 
   return <div style={{background:"#f6f7fb",minHeight:"100vh",fontFamily:"system-ui",color:"#0A1A33"}}>
@@ -67,11 +67,12 @@ export default function Home(){
           </div>
           {isLogin && <div style={{marginTop:12,fontSize:13}}>🛒 {T("Keranjang","Cart","购物车","カート","장바구니")}: {cart} • {T("Selamat datang kembali","Welcome back","欢迎回来","おかえりなさい","다시 오신 것을 환영합니다")}, {userName}</div>}
         </div>
-        <div style={{background:"#fff",borderRadius:16,padding:14,color:"#0A1A33"}}>
-          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80" style={{width:"100%",height:180,objectFit:"cover",borderRadius:12}} alt="" />
-          <div style={{fontWeight:800,marginTop:10}}>Smart Watch Pro — Fitness + Bluetooth</div>
-          <div style={{fontSize:13,color:"#666"}}>Supplier: Andi Saputra • MOQ 10 • ★ 4.9</div>
-          <div style={{display:"flex",gap:8,marginTop:10}}><button onClick={()=>doBuy(posts[0])} style={{background:"#FF6A00",color:"#fff",border:"none",borderRadius:999,padding:"10px 14px",fontWeight:900,cursor:"pointer",flex:1}}>Beli — Rp 185.000</button><a href="/v-market" style={{background:"#0A1A33",color:"#fff",textDecoration:"none",padding:"10px 14px",borderRadius:999,fontWeight:800,fontSize:13,textAlign:"center",flex:1}}>Lihat Market →</a></div>
+        {/* LOGO BARU - nyatu warna website, bukan kotak putih lagi */}
+        <div style={{background:"transparent",borderRadius:16,padding:8,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center"}}>
+          <img src="/images/logonew-v-nect.png" style={{width:"100%",maxWidth:340,height:"auto",objectFit:"contain",filter:"drop-shadow(0 12px 24px rgba(0,0,0,0.35))"}} alt="V-NECT Logo" onError={(e:any)=>{ e.target.style.display="none"; }} />
+          <div style={{color:"#fff",fontWeight:800,marginTop:8,fontSize:14}}>VOINNECT • Global B2B Hub</div>
+          <div style={{color:"rgba(255,255,255,0.8)",fontSize:12,marginTop:4}}>Chat • Meet • Trade — All in One</div>
+          <div style={{display:"flex",gap:8,marginTop:12,width:"100%"}}><button onClick={()=>doBuy(posts[0])} style={{background:"#FF6A00",color:"#fff",border:"none",borderRadius:999,padding:"10px 14px",fontWeight:900,cursor:"pointer",flex:1}}>Beli — Rp 185.000</button><a href="/v-market" style={{background:"#fff",color:"#0A1A33",textDecoration:"none",padding:"10px 14px",borderRadius:999,fontWeight:800,fontSize:13,textAlign:"center",flex:1}}>Lihat Market →</a></div>
         </div>
       </div>
 
