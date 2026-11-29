@@ -25,9 +25,16 @@ export default function Home(){
   const [showComments, setShowComments] = useState<Record<number, boolean>>({});
   const [soundOn, setSoundOn] = useState(false); // TikTok: sekali tap, semua video bersuara
 
-  useEffect(()=>{ try{ const n = localStorage.getItem("voinnect_name"); const logged = localStorage.getItem("voinnect_login"); if(logged==="1"){ setIsLogin(true); if(n) setUserName(n); } }catch{} },[]);
-  function doLogin(){ setIsLogin(true); try{ localStorage.setItem("voinnect_login","1"); localStorage.setItem("voinnect_name", userName); }catch{} }
-  function doLogout(){ setIsLogin(false); try{ localStorage.removeItem("voinnect_login"); }catch{} }
+  useEffect(()=>{ try{
+    const n = localStorage.getItem("voinnect_name") || localStorage.getItem("voinnect_user_name") || "";
+    const logged = localStorage.getItem("voinnect_login") || localStorage.getItem("voinnect_logged_in") || localStorage.getItem("vnect_login");
+    // Kalau ada session Supabase, anggap sudah login juga
+    const hasSupabase = Object.keys(localStorage).some(k=>k.startsWith("sb-") && localStorage.getItem(k)?.includes("access_token"));
+    const urlLogin = new URLSearchParams(window.location.search).get("login");
+    if(logged==="1" || hasSupabase || urlLogin==="1"){ setIsLogin(true); if(n) setUserName(n); try{ localStorage.setItem("voinnect_login","1"); localStorage.setItem("voinnect_logged_in","1"); if(n) localStorage.setItem("voinnect_name", n); }catch{} }
+  }catch{} },[]);
+  function doLogin(){ setIsLogin(true); try{ localStorage.setItem("voinnect_login","1"); localStorage.setItem("voinnect_logged_in","1"); localStorage.setItem("voinnect_name", userName); }catch{} }
+  function doLogout(){ setIsLogin(false); try{ localStorage.removeItem("voinnect_login"); localStorage.removeItem("voinnect_logged_in"); localStorage.removeItem("vnect_login"); }catch{} }
   function toggleLike(id:number){ setLiked(p=>({...p,[id]:!p[id]})); setPosts(ps=>ps.map(x=>x.id===id?{...x, likes: x.likes + (liked[id]?-1:1)}:x)); }
   function addComment(id:number){ const txt=(commentText[id]||"").trim(); if(!txt){ if(!isLogin){ alert("Sign In dulu untuk Comment!"); } return; } setComments(p=>({...p,[id]:[...(p[id]||[]), txt]})); setCommentText(p=>({...p,[id]:""})); setPosts(ps=>ps.map(x=>x.id===id?{...x, comments: x.comments+1}:x)); }
   function doBuy(p:any){ if(!isLogin){ alert("Sign In dulu untuk Beli!"); return; } setCart(c=>c+1); alert(`Ditambah ke Keranjang: ${p.text.slice(0,30)}... — ${p.price}`); }
@@ -50,7 +57,7 @@ export default function Home(){
     {/* HEADER - 2 keadaan, tidak dicampur */}
     <div style={{background:"#0A1A33",color:"#fff",position:"sticky",top:0,zIndex:50}}>
       <div style={{maxWidth:1080,margin:"0 auto",padding:"12px 14px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
-        <a href="/" style={{textDecoration:"none",color:"#fff",fontSize:22,fontWeight:900,letterSpacing:0.5}}>VOIN<span style={{color:"#FF6A00"}}>NECT</span></a>
+        <a href="/" style={{textDecoration:"none",color:"#fff",fontSize:22,fontWeight:900,letterSpacing:0.5}}>VN<span style={{color:"#FF6A00"}}>NECT</span></a>
         <div style={{display:"flex",gap:14,fontSize:13,fontWeight:700,flexWrap:"wrap"}}><a href="#feed" style={{color:"#fff",textDecoration:"none"}}>{T("Business Feed","Business Feed","商业动态","ビジネスフィード","비즈니스 피드")}</a><a href="/v-market" style={{color:"#fff",textDecoration:"none"}}>{T("Market","Market","市场","マーケット","마켓")}</a><a href="/v-meet" style={{color:"#fff",textDecoration:"none"}}>{T("Voice & Video Meetings","Voice & Video Meetings","语音视频会议","音声・ビデオ会議","음성 및 영상 회의")}</a><a href="/v-hub" style={{color:"#fff",textDecoration:"none"}}>Hub</a><a href="/v-circle" style={{color:"#fff",textDecoration:"none"}}>Circle</a></div>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
           <span style={{display:"flex",gap:2}}>{flag("id","🇮🇩")}{flag("en","🇺🇸")}{flag("zh","🇨🇳")}{flag("ja","🇯🇵")}{flag("ko","🇰🇷")}</span>
@@ -69,7 +76,7 @@ export default function Home(){
     <div style={{maxWidth:1080,margin:"0 auto",padding:14}}>
       <div className="hero-presisi" style={{background:"linear-gradient(135deg,#0A1A33 0%,#1E3A8A 100%)",borderRadius:18,padding:16,display:"grid",gridTemplateColumns:"1.15fr 1fr",gap:12,alignItems:"center",color:"#fff",overflow:"hidden"}}>
         <div>
-          <div style={{fontSize:11,letterSpacing:2,fontWeight:800,color:"#FFB37A"}}>VOINNECT • GLOBAL B2B MARKETPLACE</div>
+          <div style={{fontSize:11,letterSpacing:2,fontWeight:800,color:"#FFB37A"}}>VNECT • GLOBAL B2B MARKETPLACE</div>
           <h1 style={{fontSize:32,lineHeight:1.15,margin:"12px 0 10px",fontWeight:900}}>{T("Connect Beyond Boundaries","Connect Beyond Boundaries","超越边界","境界を超えてつながる","경계를 넘어 연결")}</h1>
           <p className="hero-sub" style={{fontSize:14,lineHeight:1.6,opacity:0.9,margin:0}}>{T("Your all-in-one global B2B hub to chat, meet, and trade. Find verified suppliers, negotiate with real-time translation, request samples, and close deals — all without switching apps.","Your all-in-one global B2B hub to chat, meet, and trade. Find verified suppliers, negotiate with real-time translation, request samples, and close deals — all without switching apps.","您的一站式全球B2B中心，可聊天、会面和交易。寻找经过验证的供应商，通过实时翻译进行谈判，索取样品并达成交易 — 无需切换应用。","チャット、ミーティング、取引ができるオールインワンのグローバルB2Bハブ。認証済みサプライヤーを見つけ、リアルタイム翻訳で交渉し、サンプルを依頼し、取引を成立 — アプリを切り替える必要はありません。","채팅, 미팅, 거래를 위한 올인원 글로벌 B2B 허브. 검증된 공급업체를 찾고, 실시간 번역으로 협상하고, 샘플을 요청하고, 거래를 성사하세요 — 앱을 전환할 필요 없이.")}</p>
           <div style={{display:"flex",gap:10,marginTop:16,flexWrap:"wrap"}}>
@@ -81,7 +88,7 @@ export default function Home(){
         {/* HERO KANAN - GLOBE PERSIS FOTO, bukan logo */}
         <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",alignSelf:"center"}}>
           <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80" style={{width:"100%",maxWidth:360,height:"auto",objectFit:"contain",filter:"drop-shadow(0 12px 24px rgba(0,0,0,0.4))",borderRadius:16}} alt="Global Network Globe" />
-          <div style={{color:"#fff",fontWeight:800,marginTop:8,fontSize:13,textAlign:"center"}}>VOINNECT • Global B2B Hub</div>
+          <div style={{color:"#fff",fontWeight:800,marginTop:8,fontSize:13,textAlign:"center"}}>VNECT • Global B2B Hub</div>
           <div style={{color:"rgba(255,255,255,0.75)",fontSize:11,marginTop:2,textAlign:"center"}}>Chat • Meet • Trade — All in One</div>
         </div>
         </div>
@@ -97,7 +104,7 @@ export default function Home(){
         <div style={{marginTop:12,display:"flex",flexDirection:"column",gap:14}}>
           {posts.map(p=>(
             <div key={p.id} id={"post-"+p.id} style={{background:"#fff",borderRadius:16,padding:16,boxShadow:"0 4px 16px rgba(0,0,0,0.06)"}}>
-              <div style={{display:"flex",gap:10,alignItems:"center"}}><img src={p.img} style={{width:44,height:44,borderRadius:"50%",objectFit:"cover"}} alt="" /><div><div style={{fontWeight:800}}>{p.name} ✓</div><div style={{fontSize:12,color:"#666"}}>{p.role} • {p.time}</div></div><span style={{marginLeft:"auto",fontSize:12,background:"#EAF7EE",padding:"4px 8px",borderRadius:999}}>● LIVE</span></div>
+              <div style={{display:"flex",gap:10,alignItems:"center"}}><img src={p.img} style={{width:44,height:44,borderRadius:"50%",objectFit:"cover"}} alt="" /><div><div style={{fontWeight:800}}>{p.name} </div><div style={{fontSize:12,color:"#666"}}>{p.role} • {p.time}</div></div><span style={{marginLeft:"auto",fontSize:12,background:"#EAF7EE",padding:"4px 8px",borderRadius:999}}>● LIVE</span></div>
               <p style={{margin:"12px 0",fontSize:14,lineHeight:1.6}}>{p.text}</p>
               {p.id===1 ? <div style={{position:"relative",borderRadius:12,overflow:"hidden",background:"#000"}} onClick={()=>setSoundOn(s=>!s)}>
                 <video src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoPlay muted={!soundOn} loop playsInline preload="auto" style={{width:"100%",height:280,objectFit:"cover",display:"block"}} />
