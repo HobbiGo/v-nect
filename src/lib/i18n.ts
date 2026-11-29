@@ -1,99 +1,93 @@
-// src/lib/i18n.ts — 1 FILE TERJEMAHAN OTOMATIS UNTUK SEMUA HALAMAN
-// Cara pakai di halaman manapun:
-// import { useLang, t } from "@/lib/i18n";
-// const { lang, setLang } = useLang();
-// <h1>{t(lang, "marketTitle")}</h1>  // otomatis ikut bendera
-
 "use client";
-import { useEffect, useState } from "react";
-
-export type Lang = "id" | "en" | "zh" | "ja" | "ko";
-export const LANGS: Lang[] = ["id", "en", "zh", "ja", "ko"];
-export const LANG_LABEL: Record<Lang, string> = { id: "🇮🇩 ID", en: "🇺🇸 EN", zh: "🇨🇳 ZH", ja: "🇯🇵 JA", ko: "🇰🇷 KO" };
-
-// 1 KAMUS UNTUK SEMUA — tambah key baru di sini, semua halaman langsung bisa pakai
-export const DICT: Record<string, Record<Lang, string>> = {
-  // Umum
-  home: { id: "Beranda", en: "Home", zh: "首页", ja: "ホーム", ko: "홈" },
-  feed: { id: "Feed", en: "Feed", zh: "动态", ja: "フィード", ko: "피드" },
-  meet: { id: "Meet", en: "Meet", zh: "会议", ja: "ミート", ko: "미팅" },
-  circle: { id: "Circle", en: "Circle", zh: "圈子", ja: "サークル", ko: "서클" },
-  hub: { id: "Hub", en: "Hub", zh: "中心", ja: "ハブ", ko: "허브" },
-  market: { id: "Market", en: "Market", zh: "市场", ja: "マーケット", ko: "마켓" },
-  businessFeed: { id: "Business Feed", en: "Business Feed", zh: "商业动态", ja: "ビジネスフィード", ko: "비즈니스 피드" },
-  explore: { id: "Jelajahi", en: "Explore", zh: "探索", ja: "探索", ko: "탐색" },
-  search: { id: "Cari...", en: "Search...", zh: "搜索...", ja: "検索...", ko: "검색..." },
-  loading: { id: "Memuat...", en: "Loading...", zh: "加载中...", ja: "読み込み中...", ko: "로딩 중..." },
-  save: { id: "Simpan", en: "Save", zh: "保存", ja: "保存", ko: "저장" },
-  view: { id: "Lihat →", en: "View →", zh: "查看 →", ja: "見る →", ko: "보기 →" },
-  join: { id: "Gabung", en: "Join", zh: "加入", ja: "参加", ko: "참여" },
-  joined: { id: "Sudah Gabung", en: "Joined", zh: "已加入", ja: "参加済み", ko: "참여함" },
-  like: { id: "Suka", en: "Like", zh: "点赞", ja: "いいね", ko: "좋아요" },
-  comment: { id: "Komentar", en: "Comment", zh: "评论", ja: "コメント", ko: "댓글" },
-  share: { id: "Bagikan", en: "Share", zh: "分享", ja: "共有", ko: "공유" },
-  follow: { id: "Ikuti", en: "Follow", zh: "关注", ja: "フォロー", ko: "팔로우" },
-  profile: { id: "Profil", en: "Profile", zh: "个人资料", ja: "プロフィール", ko: "프로필" },
-  business: { id: "Bisnis", en: "Business", zh: "业务", ja: "ビジネス", ko: "비즈니스" },
-  settings: { id: "Pengaturan", en: "Settings", zh: "设置", ja: "設定", ko: "설정" },
-  locationNotSet: { id: "Lokasi belum diisi", en: "Location not set", zh: "未填写位置", ja: "場所が未入力", ko: "위치가 입력되지 않음" },
-  bioEmpty: { id: "Bio belum diisi. Ceritain bisnis kamu di sini.", en: "Bio not set. Tell your business here.", zh: "未填写简介。在这里介绍你的业务。", ja: "自己紹介が未入力。ここでビジネスを語って。", ko: "소개가 입력되지 않음. 여기서 비즈니스를 소개하세요." },
-  noProducts: { id: "Belum ada produk.", en: "No products yet.", zh: "暂无产品。", ja: "まだ製品がありません。", ko: "아직 제품이 없습니다." },
-  noCircles: { id: "Belum ada circle.", en: "No circles yet.", zh: "暂无圈子。", ja: "まだサークルがありません。", ko: "아직 서클이 없습니다." },
-  noPosts: { id: "Belum ada post.", en: "No posts yet.", zh: "暂无帖子。", ja: "まだ投稿がありません。", ko: "아직 게시물이 없습니다." },
-  // V-Meet
-  meetTitle: { id: "V-Meet", en: "V-Meet", zh: "V-会议", ja: "V-ミート", ko: "V-미팅" },
-  createRoom: { id: "Buat Room", en: "Create Room", zh: "创建房间", ja: "ルームを作る", ko: "방 만들기" },
-  joinRoom: { id: "Gabung Room", en: "Join Room", zh: "加入房间", ja: "ルームに参加", ko: "방 참여" },
-  iAmHost: { id: "Saya Host", en: "I am Host", zh: "我是主持人", ja: "ホストです", ko: "호스트입니다" },
-  iAmGuest: { id: "Saya Tamu", en: "I am Guest", zh: "我是客人", ja: "ゲストです", ko: "게스트입니다" },
-  // Hub / Market / Circle / Feed judul
-  hubTitle: { id: "Profil Saya", en: "My Profile", zh: "我的资料", ja: "マイプロフィール", ko: "내 프로필" },
-  marketTitle: { id: "V-Market", en: "V-Market", zh: "V-市场", ja: "V-マーケット", ko: "V-마켓" },
-  circleTitle: { id: "V-Circle", en: "V-Circle", zh: "V-圈子", ja: "V-サークル", ko: "V-서클" },
-  feedTitle: { id: "Business Feed", en: "Business Feed", zh: "商业动态", ja: "ビジネスフィード", ko: "비즈니스 피드" },
-  forYou: { id: "Untuk Kamu", en: "For You", zh: "为你推荐", ja: "あなたへ", ko: "추천" },
+// VOINNECT CENTRAL TRANSLATE - 1 FILE PUSAT, dipakai semua halaman
+// Cara pakai: import { useLang, t } from "@/lib/i18n"; const { lang } = useLang(); t(lang,"heroTitle1")
+// Bendera klik -> setLang -> semua halaman ikut ganti, tanpa reload, tanpa rubah file tiap halaman
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+export type Lang = "id"|"en"|"zh"|"ja"|"ko";
+export const LANGS: {code:Lang; flag:string; label:string}[] = [
+  {code:"id", flag:"🇮🇩", label:"Indonesia"},
+  {code:"en", flag:"🇺🇸", label:"English"},
+  {code:"zh", flag:"🇨🇳", label:"中文"},
+  {code:"ja", flag:"🇯🇵", label:"日本語"},
+  {code:"ko", flag:"🇰🇷", label:"한국어"},
+];
+const DICT: Record<Lang, Record<string,string>> = {
+  id:{
+    heroTitle1:"Connect Beyond", heroTitle2:"Boundaries", heroDesc:"Satu tempat untuk Chat, Meet, Bisnis, dan Market. Kenalan sama supplier, nego, sample, sampai order — semua dalam satu aplikasi, tanpa pindah-pindah.",
+    featureTitle:"Semua Fitur Dalam Satu Tempat", featureDesc:"Chat, Meet, Market, Circle, Hub, Business Feed — semua nyambung.",
+    exploreAll:"Explore All →", watchFeed:"Watch Feed", backHome:"← Back to Home", backExplore:"← Balik ke Jelajahi",
+    chatTitle:"Chat", chatDesc:"Real-time chat dengan partner, supplier, dan buyer. Kirim foto, video, file sample.", meetTitle:"Voice & Video Meetings", meetDesc:"Meeting video dengan supplier / buyer, share kode, add person, tanpa install.",
+    hubTitle:"Hub", hubDesc:"Dashboard pusat: Order, Revenue, Messages, Meetings — semua di satu tempat.",
+    feedTitle:"Business Feed", feedDesc:"Feed bisnis foto & video yang running scroll ke bawah, auto-play kayak TikTok. Supplier posting produknya.",
+    circleTitle:"Circle", circleDesc:"Komunitas bisnis: Batik Lovers, Exporters, Coffee Traders — kenalan, diskusi, kolaborasi.",
+    marketTitle:"Market", marketDesc:"Market premium: produk terverifikasi, sample untuk bisnis, bulk untuk order besar. Fee 5%.",
+    shop:"Shop", collections:"Collections", deals:"Deals", cart:"Cart", search:"Cari produk, supplier...", featured:"Featured Products", shopNow:"Shop Now →", addCart:"Add to Cart", sample:"Sample", checkout:"Proceed to Checkout →", bulk:"Bulk Order", sampleBiz:"Sample Bisnis", subtotal:"Subtotal", fee:"Platform Fee (5%)", total:"Total", payNow:"Pay Now —",
+    forYou:"For You", following:"Following", noPosts:"Belum ada post. Supplier bisa upload Foto / Video di sini.", upload:"Upload Foto / Video", like:"Like", comment:"Comment", share:"Share", follow:"Follow", chat:"Chat", inbox:"Supplier Inbox", profile:"Supplier Profile", settings:"Settings", myCart:"My Cart", myOrders:"My Orders", wishlist:"Wishlist",
+    globalCol:"🌍 Global Collections", idCol:"🇮🇩 Made in Indonesia", cnCol:"🇨🇳 Made in China", jpCol:"🇯🇵 Made in Japan", krCol:"🇰🇷 Made in Korea", usCol:"🇺🇸 Made in USA", vnCol:"🇻🇳 Made in Vietnam",
+  },
+  en:{
+    heroTitle1:"Connect Beyond", heroTitle2:"Boundaries", heroDesc:"One place for Chat, Meet, Business, and Market. Meet suppliers, negotiate, sample, and order — all in one app, no switching.",
+    featureTitle:"All Features In One Place", featureDesc:"Chat, Meet, Market, Circle, Hub, Business Feed — all connected.",
+    exploreAll:"Explore All →", watchFeed:"Watch Feed", backHome:"← Back to Home", backExplore:"← Back to Explore",
+    chatTitle:"Chat", chatDesc:"Real-time chat with partners, suppliers, and buyers. Send photos, videos, sample files.", meetTitle:"Voice & Video Meetings", meetDesc:"Video meetings with suppliers / buyers, share code, add person, no install.",
+    hubTitle:"Hub", hubDesc:"Central dashboard: Orders, Revenue, Messages, Meetings — all in one place.",
+    feedTitle:"Business Feed", feedDesc:"Business feed with photos & videos running scroll down, auto-play like TikTok. Suppliers post their products.",
+    circleTitle:"Circle", circleDesc:"Business communities: Batik Lovers, Exporters, Coffee Traders — meet, discuss, collaborate.",
+    marketTitle:"Market", marketDesc:"Premium market: verified products, samples for business, bulk for big orders. Fee 5%.",
+    shop:"Shop", collections:"Collections", deals:"Deals", cart:"Cart", search:"Search products, suppliers...", featured:"Featured Products", shopNow:"Shop Now →", addCart:"Add to Cart", sample:"Sample", checkout:"Proceed to Checkout →", bulk:"Bulk Order", sampleBiz:"Sample Order", subtotal:"Subtotal", fee:"Platform Fee (5%)", total:"Total", payNow:"Pay Now —",
+    forYou:"For You", following:"Following", noPosts:"No posts yet. Suppliers can upload Photos / Videos here.", upload:"Upload Photo / Video", like:"Like", comment:"Comment", share:"Share", follow:"Follow", chat:"Chat", inbox:"Supplier Inbox", profile:"Supplier Profile", settings:"Settings", myCart:"My Cart", myOrders:"My Orders", wishlist:"Wishlist",
+    globalCol:"🌍 Global Collections", idCol:"🇮🇩 Made in Indonesia", cnCol:"🇨🇳 Made in China", jpCol:"🇯🇵 Made in Japan", krCol:"🇰🇷 Made in Korea", usCol:"🇺🇸 Made in USA", vnCol:"🇻🇳 Made in Vietnam",
+  },
+  zh:{
+    heroTitle1:"连接超越", heroTitle2:"界限", heroDesc:"聊天、会议、商务和市场尽在一处。结识供应商、谈判、打样、下单 — 全部在一个应用里，无需切换。",
+    featureTitle:"所有功能集于一处", featureDesc:"聊天、会议、市场、圈子、中心、商务动态 — 全部互联。",
+    exploreAll:"探索全部 →", watchFeed:"观看动态", backHome:"← 返回首页", backExplore:"← 返回探索",
+    chatTitle:"聊天", chatDesc:"与合作伙伴、供应商和买家实时聊天。发送照片、视频、样品文件。", meetTitle:"语音和视频会议", meetDesc:"与供应商 / 买家视频会议，分享代码，添加人员，无需安装。",
+    hubTitle:"中心", hubDesc:"中央仪表盘：订单、收入、消息、会议 — 全部在一处。",
+    feedTitle:"商务动态", feedDesc:"商务动态，照片和视频向下滚动运行，像 TikTok 一样自动播放。供应商发布产品。",
+    circleTitle:"圈子", circleDesc:"商务社区：巴迪克爱好者、出口商、咖啡商 — 结识、讨论、合作。",
+    marketTitle:"市场", marketDesc:"高级市场：认证产品，商务样品，大批量订单。费用 5%。",
+    shop:"商店", collections:"合集", deals:"优惠", cart:"购物车", search:"搜索产品、供应商...", featured:"精选产品", shopNow:"立即购物 →", addCart:"加入购物车", sample:"样品", checkout:"去结算 →", bulk:"批量订单", sampleBiz:"样品订单", subtotal:"小计", fee:"平台费 (5%)", total:"总计", payNow:"立即支付 —",
+    forYou:"为你推荐", following:"关注", noPosts:"暂无帖子。供应商可以在这里上传照片 / 视频。", upload:"上传照片 / 视频", like:"点赞", comment:"评论", share:"分享", follow:"关注", chat:"聊天", inbox:"供应商收件箱", profile:"供应商资料", settings:"设置", myCart:"我的购物车", myOrders:"我的订单", wishlist:"收藏",
+    globalCol:"🌍 全球合集", idCol:"🇮🇩 印度尼西亚制造", cnCol:"🇨🇳 中国制造", jpCol:"🇯🇵 日本制造", krCol:"🇰🇷 韩国制造", usCol:"🇺🇸 美国制造", vnCol:"🇻🇳 越南制造",
+  },
+  ja:{
+    heroTitle1:"つながる", heroTitle2:"境界を越えて", heroDesc:"チャット、ミート、ビジネス、マーケットが1つに。サプライヤーと出会い、交渉、サンプル、注文 — 全部1つのアプリで。",
+    featureTitle:"すべての機能が1つに", featureDesc:"チャット、ミート、マーケット、サークル、ハブ、ビジネスフィード — 全部つながる。",
+    exploreAll:"すべて見る →", watchFeed:"フィードを見る", backHome:"← ホームに戻る", backExplore:"← 探索に戻る",
+    chatTitle:"チャット", chatDesc:"パートナー、サプライヤー、バイヤーとリアルタイムチャット。写真、動画、サンプルファイルを送信。", meetTitle:"音声・ビデオ会議", meetDesc:"サプライヤー / バイヤーとビデオ会議、コード共有、参加者追加、インストール不要。",
+    hubTitle:"ハブ", hubDesc:"中央ダッシュボード：注文、収益、メッセージ、会議 — 全部1つに。",
+    feedTitle:"ビジネスフィード", feedDesc:"写真と動画が下へスクロールで流れるビジネスフィード、TikTokのように自動再生。サプライヤーが商品を投稿。",
+    circleTitle:"サークル", circleDesc:"ビジネス社区：バティック愛好家、輸出業者、コーヒー商人 — 出会い、議論、コラボ。",
+    marketTitle:"マーケット", marketDesc:"プレミアムマーケット：認証商品、ビジネス用サンプル、大口注文。手数料5%。",
+    shop:"ショップ", collections:"コレクション", deals:"セール", cart:"カート", search:"商品、サプライヤーを検索...", featured:"注目商品", shopNow:"今すぐ買う →", addCart:"カートに入れる", sample:"サンプル", checkout:"レジへ進む →", bulk:"まとめ買い", sampleBiz:"サンプル注文", subtotal:"小計", fee:"手数料 (5%)", total:"合計", payNow:"今すぐ支払う —",
+    forYou:"おすすめ", following:"フォロー中", noPosts:"まだ投稿がありません。サプライヤーはここに写真 / 動画をアップロードできます。", upload:"写真 / 動画をアップロード", like:"いいね", comment:"コメント", share:"シェア", follow:"フォロー", chat:"チャット", inbox:"サプライヤー受信箱", profile:"サプライヤープロフィール", settings:"設定", myCart:"マイカート", myOrders:"注文履歴", wishlist:"お気に入り",
+    globalCol:"🌍 グローバルコレクション", idCol:"🇮🇩 インドネシア製", cnCol:"🇨🇳 中国製", jpCol:"🇯🇵 日本製", krCol:"🇰🇷 韓国製", usCol:"🇺🇸 米国製", vnCol:"🇻🇳 ベトナム製",
+  },
+  ko:{
+    heroTitle1:"경계를 넘어", heroTitle2:"연결하다", heroDesc:"채팅, 미팅, 비즈니스, 마켓이 한 곳에. 공급업체 만나기, 협상, 샘플, 주문 — 모두 하나의 앱에서.",
+    featureTitle:"모든 기능이 한 곳에", featureDesc:"채팅, 미팅, 마켓, 서클, 허브, 비즈니스 피드 — 모두 연결.",
+    exploreAll:"전체 보기 →", watchFeed:"피드 보기", backHome:"← 홈으로 돌아가기", backExplore:"← 탐색으로 돌아가기",
+    chatTitle:"채팅", chatDesc:"파트너, 공급업체, 바이어와 실시간 채팅. 사진, 동영상, 샘플 파일 전송.", meetTitle:"음성 및 화상 회의", meetDesc:"공급업체 / 바이어와 화상 회의, 코드 공유, 참가자 추가, 설치 불필요.",
+    hubTitle:"허브", hubDesc:"중앙 대시보드: 주문, 수익, 메시지, 회의 — 모두 한 곳에.",
+    feedTitle:"비즈니스 피드", feedDesc:"사진과 동영상이 아래로 스크롤되며 흐르는 비즈니스 피드, TikTok처럼 자동 재생. 공급업체가 제품 게시.",
+    circleTitle:"서클", circleDesc:"비즈니스 커뮤니티: 바틱 애호가, 수출업자, 커피 상인 — 만나고, 토론하고, 협업.",
+    marketTitle:"마켓", marketDesc:"프리미엄 마켓: 인증 제품, 비즈니스용 샘플, 대량 주문. 수수료 5%.",
+    shop:"쇼핑", collections:"컬렉션", deals:"딜", cart:"장바구니", search:"제품, 공급업체 검색...", featured:"추천 제품", shopNow:"지금 쇼핑 →", addCart:"장바구니에 담기", sample:"샘플", checkout:"결제하기 →", bulk:"대량 주문", sampleBiz:"샘플 주문", subtotal:"소계", fee:"플랫폼 수수료 (5%)", total:"합계", payNow:"지금 결제 —",
+    forYou:"추천", following:"팔로잉", noPosts:"아직 게시물이 없습니다. 공급업체는 여기에 사진 / 동영상을 업로드할 수 있습니다.", upload:"사진 / 동영상 업로드", like:"좋아요", comment:"댓글", share:"공유", follow:"팔로우", chat:"채팅", inbox:"공급업체 받은편지함", profile:"공급업체 프로필", settings:"설정", myCart:"내 장바구니", myOrders:"내 주문", wishlist:"위시리스트",
+    globalCol:"🌍 글로벌 컬렉션", idCol:"🇮🇩 인도네시아산", cnCol:"🇨🇳 중국산", jpCol:"🇯🇵 일본산", krCol:"🇰🇷 한국산", usCol:"🇺🇸 미국산", vnCol:"🇻🇳 베트남산",
+  },
 };
-
-// t() bisa dipanggil 2 cara: t(lang, "explore") ATAU t("explore", lang) — dua-duanya jalan, biar file lama gak error
-export function t(a: Lang | string, b: Lang | string): string {
-  const isLang = (x: any) => (["id","en","zh","ja","ko"] as string[]).includes(x);
-  let lang: Lang = "en";
-  let key: string = "";
-  if (isLang(a) && !isLang(b)) { lang = a as Lang; key = b as string; }
-  else if (!isLang(a) && isLang(b)) { key = a as string; lang = b as Lang; }
-  else { key = String(a); lang = "en"; }
-  return DICT[key]?.[lang] ?? DICT[key]?.["en"] ?? key;
+export function t(lang:Lang, key:string){ return DICT[lang]?.[key] ?? DICT["id"][key] ?? key; }
+const Ctx = createContext<{lang:Lang; setLang:(l:Lang)=>void}>({lang:"id", setLang:()=>{}});
+export function LangProvider({children}:{children:ReactNode}){
+  const [lang,setLangState] = useState<Lang>(()=>{
+    try{ const s = localStorage.getItem("voinnect_lang"); if(s==="id"||s==="en"||s==="zh"||s==="ja"||s==="ko") return s as Lang; }catch(e){}
+    return "id";
+  });
+  const setLang = (l:Lang)=>{ setLangState(l); try{ localStorage.setItem("voinnect_lang",l); }catch(e){} };
+  useEffect(()=>{ try{ const s = localStorage.getItem("voinnect_lang"); if(s) setLangState(s as Lang); }catch(e){} },[]);
+  return <Ctx.Provider value={{lang,setLang}}>{children}</Ctx.Provider>;
 }
-
-// Hook global — semua halaman pakai ini, jadi 1x klik bendera di depan, semua halaman ikut
-export function useLang() {
-  const [lang, setLangState] = useState<Lang>("en");
-  useEffect(() => {
-    const read = () => { try { const l = (localStorage.getItem("vnect-lang") || "en") as Lang; if (LANGS.includes(l)) setLangState(l); } catch {} };
-    read();
-    const h = (e: any) => { if (LANGS.includes(e.detail)) setLangState(e.detail); };
-    window.addEventListener("vnect-lang-change", h);
-    const iv = setInterval(read, 800);
-    return () => { window.removeEventListener("vnect-lang-change", h); clearInterval(iv); };
-  }, []);
-  const setLang = (l: Lang) => {
-    try { localStorage.setItem("vnect-lang", l); } catch {}
-    window.dispatchEvent(new CustomEvent("vnect-lang-change", { detail: l }));
-    setLangState(l);
-  };
-  return { lang, setLang };
-}
-
-// COMPAT: file lama manggil getLang(), file baru manggil useLang() — dua-duanya disediain biar gak error lagi
-export function getLang(): Lang {
-  try {
-    const l = localStorage.getItem("vnect-lang") as Lang;
-    if (l && LANGS.includes(l)) return l;
-  } catch {}
-  return "en";
-}
-export function setLangGlobal(l: Lang) {
-  try { localStorage.setItem("vnect-lang", l); } catch {}
-  try { window.dispatchEvent(new CustomEvent("vnect-lang-change", { detail: l })); } catch {}
-}
-export function getLangFromStorage(): Lang { return getLang(); }
+export function useLang(){ return useContext(Ctx); }
+export function LangFlags(){ const {lang,setLang} = useLang(); return (<div style={{display:"flex",gap:4,background:"rgba(255,255,255,0.15)",padding:"4px",borderRadius:999}}>{LANGS.map(x=>(<button key={x.code} onClick={()=>setLang(x.code)} title={x.label} style={{border:lang===x.code?"2px solid #FF6A00":"none",background:lang===x.code?"#fff":"transparent",cursor:"pointer",fontSize:16,padding:"2px 4px",borderRadius:999}}>{x.flag}</button>))}</div>); }
