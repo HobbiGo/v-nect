@@ -121,5 +121,4 @@ export default function Home(){
         <div style={{textAlign:"center",padding:20,fontSize:13,color:"#888"}}>↓ Scroll terus — Feed masih ada di bawah ↓ • Udah mentok? Tarik ke bawah untuk refresh</div>
       </div>
     </div>
-  </div>
 }
