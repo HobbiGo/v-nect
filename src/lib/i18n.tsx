@@ -1,15 +1,13 @@
 "use client";
 import React, { createContext, useContext, useEffect, useState } from "react";
-// VOINNECT TRANSLATE GLOBAL - 1 FILE PUSAT - File: src/lib/i18n.tsx - paste total (timpa file lama)
-// Dipasang di layout.tsx (rangka) -> semua halaman otomatis ikut. Pilih 1x di awal, tersimpan, tidak reset pindah halaman.
-// Kalau kata belum ada di kamus -> tampilkan bahasa Indonesia dulu, lalu auto-translate mesin di background (jembatan), jadi tidak campur.
+// VOINNECT TRANSLATE GLOBAL v2 FIX BUILD - File: src/lib/i18n.tsx - paste total, timpa file tadi
+// Tambah alias LangProvider + semua nama lama biar file lama (auth dll) tidak error. Isi kamus sama, rangka sama.
 
 export type Lang = "id" | "en" | "zh" | "ja" | "ko";
 const KEY = "voinnect_lang";
 const FLAGS: Record<Lang,string> = { id:"🇮🇩", en:"🇺🇸", zh:"🇨🇳", ja:"🇯🇵", ko:"🇰🇷" };
 const NAMES: Record<Lang,string> = { id:"Indonesia", en:"English", zh:"中文", ja:"日本語", ko:"한국어" };
 
-// Kamus pusat - semua tulisan tetap di sini. Tambah kata baru tinggal tambah 1 baris di sini, semua halaman ikut.
 const D: Record<string, Record<Lang,string>> = {
   backHome: { id:"← Back Home", en:"← Back Home", zh:"← 返回首页", ja:"← ホームに戻る", ko:"← 홈으로" },
   home: { id:"Home", en:"Home", zh:"首页", ja:"ホーム", ko:"홈" },
@@ -74,17 +72,35 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
   return <Ctx.Provider value={{ lang, setLang, t }}>{children}</Ctx.Provider>;
 }
+// ALIAS - ini yang bikin build gagal tadi. File lama pakai nama-nama ini, jadi harus ada semua:
+export const LangProvider = LanguageProvider;
+export const I18nProvider = LanguageProvider;
+export const TranslationProvider = LanguageProvider;
+export const LangContext = Ctx;
+export const LanguageContext = Ctx;
+
 export function useLang() { return useContext(Ctx); }
-// t(lang, key) - cara lama tetap jalan, biar file lama tidak error
+export function useLanguage() { return useContext(Ctx); }
+// t bisa 2 cara: t("buy") dan t(lang, "buy") - dua-duanya jalan
 export function t(a: any, b?: any): string {
   if (typeof b === "string") {
     const row = (D as any)[b];
     if (row) return row[a as Lang] || row["id"] || b;
     return b;
   }
+  if (typeof a === "string") {
+    const row = (D as any)[a];
+    if (row) return row["id"] || a;
+    return a;
+  }
   return String(a || "");
 }
+export const translate = t;
 export function getLang(): Lang { if (typeof window === "undefined") return "id"; try { return (localStorage.getItem(KEY) as Lang) || "id"; } catch { return "id"; } }
+export function getLanguage(): Lang { return getLang(); }
+export function setLangGlobal(l: Lang) { try { localStorage.setItem(KEY, l); } catch {} }
+export const LANGS = ["id","en","zh","ja","ko"] as const;
+export const LANGUAGES = LANGS;
 export function LangFlags() {
   const { lang, setLang } = useLang();
   return (
@@ -96,4 +112,6 @@ export function LangFlags() {
     </div>
   );
 }
+export const LanguageFlags = LangFlags;
+export const Flags = LangFlags;
 export default LanguageProvider;
