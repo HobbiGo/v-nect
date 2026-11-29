@@ -1,9 +1,22 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect } from "react";
-// i18n PUSAT v5.1 FIX BUILD - Tambah getLang biar Footer.tsx tidak Failed lagi. SAMA kayak v5, + getLang + setLangGlobal
+// i18n v5.3 FIX TopNav - t() bisa 2 arah: t(lang,key) ATAU t(key,lang) - biar TopNav lama tidak Failed lagi
+// + tambah kunci TopNav: explore, feed, community, market, home, dll
 export type Lang = "id"|"en"|"zh"|"ja"|"ko";
+export type Language = Lang;
 export const LANGS: Lang[] = ["id","en","zh","ja","ko"];
+export const LANGUAGES = LANGS;
+export const SUPPORTED_LANGS = LANGS;
+const isLang = (x:any): x is Lang => ["id","en","zh","ja","ko"].includes(x);
 const DICT: Record<string, Record<Lang,string>> = {
+  home:{id:"Beranda",en:"Home",zh:"首页",ja:"ホーム",ko:"홈"},
+  explore:{id:"Jelajahi",en:"Explore",zh:"探索",ja:"探す",ko:"탐색"},
+  feed:{id:"Feed",en:"Feed",zh:"动态",ja:"フィード",ko:"피드"},
+  community:{id:"Komunitas",en:"Community",zh:"社区",ja:"コミュニティ",ko:"커뮤니티"},
+  market:{id:"Market",en:"Market",zh:"市场",ja:"マーケット",ko:"마켓"},
+  meet:{id:"Meet",en:"Meet",zh:"会议",ja:"ミート",ko:"미팅"},
+  hub:{id:"Hub",en:"Hub",zh:"中心",ja:"ハブ",ko:"허브"},
+  circle:{id:"Circle",en:"Circle",zh:"圈子",ja:"サークル",ko:"서클"},
   feedTitle:{id:"Business Feed",en:"Business Feed",zh:"商业动态",ja:"ビジネスフィード",ko:"비즈니스 피드"},
   marketTitle:{id:"Market",en:"Market",zh:"市场",ja:"マーケット",ko:"마켓"},
   meetTitle:{id:"V-Meet • Video & Suara",en:"V-Meet • Video & Voice",zh:"V-Meet • 视频与语音",ja:"V-Meet • ビデオと音声",ko:"V-Meet • 영상 및 음성"},
@@ -45,12 +58,31 @@ const DICT: Record<string, Record<Lang,string>> = {
   cameraStatus:{id:"Status Kamera",en:"Camera Status",zh:"摄像头状态",ja:"カメラ状態",ko:"카메라 상태"},
   voiceBar:{id:"Suara Masuk",en:"Voice Coming In",zh:"声音输入",ja:"音声入力",ko:"음성 입력"},
   notTested:{id:"Belum Tes",en:"Not Tested",zh:"未测试",ja:"未テスト",ko:"테스트 안 함"},
-  tested:{id:"Sudah Tes",en:"Tested",zh:"已测试",ja:"テスト済み",ko:"테스트 완료"},
+  tested:{id:"Sudah Tes",en:"Tested",zh:"已测试",ja:"テスト済み",ko:"テスト完了"},
+  footerText:{id:"Voinnect — Satu Platform. Semua Koneksi Bisnis.",en:"Voinnect — One Platform. Every Business Connection.",zh:"Voinnect — 一个平台。所有商业连接。",ja:"Voinnect — 一つのプラットフォーム。すべてのビジネス接続。",ko:"Voinnect — 하나의 플랫폼. 모든 비즈니스 연결."},
+  allRights:{id:"Semua hak dilindungi.",en:"All rights reserved.",zh:"版权所有。",ja:"全著作権所有。",ko:"모든 권리 보유."},
 };
-// --- getLang / setLangGlobal: dibaca Footer.tsx lama, harus ada biar build tidak Failed ---
-export function getLang(): Lang { try{ const s = localStorage.getItem("voinnect_lang") as Lang; if(s && ["id","en","zh","ja","ko"].includes(s)) return s; }catch{} return "id"; }
-export function setLangGlobal(l:Lang){ try{ localStorage.setItem("voinnect_lang", l); }catch{} }
+export const dictionary = DICT;
+export const translations = DICT;
+export const TRANSLATIONS = DICT;
+export function getLang(): Lang { try{ if(typeof window!=="undefined"){ const s = localStorage.getItem("voinnect_lang") as Lang; if(isLang(s)) return s; } }catch{} return "id"; }
+export function getLanguage(): Lang { return getLang(); }
+export function getCurrentLang(): Lang { return getLang(); }
+export function setLangGlobal(l:Lang){ try{ if(typeof window!=="undefined") localStorage.setItem("voinnect_lang", l); }catch{} }
+export function setLanguage(l:Lang){ setLangGlobal(l); }
 export function getLangLabel(l:Lang){ return l==="id"?"Indonesia":l==="en"?"English":l==="zh"?"Chinese":l==="ja"?"Japanese":"Korean"; }
+export function getDictionary(lang:Lang){ const out: Record<string,string> = {}; Object.keys(DICT).forEach(k=>{ out[k] = (DICT as any)[k][lang] || (DICT as any)[k]["id"] || k; }); return out; }
+export function getTranslations(lang:Lang){ return getDictionary(lang); }
+export function getTranslation(lang:Lang, key:string){ return t(lang, key); }
+// t() 2 ARAH: t(lang,key) dan t(key,lang) sama-sama jalan, biar file lama TopNav tidak Failed
+export function t(a:any, b:any): string {
+  let lang: Lang = "id"; let key: string = "";
+  if(isLang(a) && typeof b==="string"){ lang=a; key=b; }
+  else if(isLang(b) && typeof a==="string"){ key=a; lang=b; }
+  else if(typeof a==="string" && typeof b==="string"){ key=a; lang=getLang(); }
+  else { return String(a ?? ""); }
+  const d = (DICT as any)[key]; if(!d) return key; return d[lang] || d["id"] || key;
+}
 const Ctx = createContext<{lang:Lang; setLang:(l:Lang)=>void}>({lang:"id", setLang:()=>{}});
 export function LangProvider({children}:{children:React.ReactNode}){
   const [lang,setLang] = useState<Lang>("id");
@@ -58,11 +90,13 @@ export function LangProvider({children}:{children:React.ReactNode}){
   const set = (l:Lang)=>{ setLang(l); setLangGlobal(l); };
   return React.createElement(Ctx.Provider, {value:{lang, setLang:set}}, children);
 }
+export const I18nProvider = LangProvider;
+export const LanguageProvider = LangProvider;
 export function useLang(){ return useContext(Ctx); }
-export function t(lang:Lang, key:string): string { const d = (DICT as any)[key]; if(!d) return key; return d[lang] || d["id"] || key; }
-// Alias biar file lama yang manggil nama lain tetap jalan
+export function useLanguage(){ return useLang(); }
+export function useTranslation(){ const {lang} = useLang(); return {lang, t:(k:string)=>t(lang,k)}; }
 export const translate = t;
-export const useTranslation = useLang;
+export const tr = t;
 export function LangFlags(){
   const { lang, setLang } = useLang();
   const flags: {l:Lang; f:string; label:string}[] = [{l:"id",f:"🇮🇩",label:"Indonesia"},{l:"en",f:"🇺🇸",label:"English"},{l:"zh",f:"🇨🇳",label:"Chinese"},{l:"ja",f:"🇯🇵",label:"Japanese"},{l:"ko",f:"🇰🇷",label:"Korean"}];
@@ -70,4 +104,6 @@ export function LangFlags(){
     flags.map(x=> React.createElement("button", {key:x.l, title:x.label, onClick:()=>setLang(x.l), style:{border: lang===x.l ? "2px solid #FF6A00" : "1px solid rgba(255,255,255,0.4)", background: lang===x.l ? "#fff" : "rgba(255,255,255,0.15)", borderRadius:999, cursor:"pointer", fontSize:16, padding:"4px 6px", lineHeight:1}}, x.f))
   );
 }
+export const LanguageFlags = LangFlags;
+export const Flags = LangFlags;
 export default LangProvider;
