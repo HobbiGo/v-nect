@@ -91,3 +91,16 @@ export function LangProvider({children}:{children:ReactNode}){
 }
 export function useLang(){ return useContext(Ctx); }
 export function LangFlags(){ const {lang,setLang} = useLang(); return createElement("div", { style: { display:"flex", gap:4, background:"rgba(255,255,255,0.15)", padding:"4px", borderRadius:999 } }, LANGS.map(x=>createElement("button", { key: x.code, onClick: ()=>setLang(x.code), title: x.label, style: { border: lang===x.code?"2px solid #FF6A00":"none", background: lang===x.code?"#fff":"transparent", cursor:"pointer", fontSize:16, padding:"2px 4px", borderRadius:999 } }, x.flag))); }
+
+// ---- Backward compat for old files (Footer, TopNav, etc) ----
+// Old files import { getLang } - keep them working, no need to edit Footer
+export function getLang(): Lang {
+  try { const s = localStorage.getItem("voinnect_lang"); if (s==="id"||s==="en"||s==="zh"||s==="ja"||s==="ko") return s as Lang; } catch(e) {}
+  return "id";
+}
+export function setLangGlobal(l: Lang){ try{ localStorage.setItem("voinnect_lang", l); }catch(e){} try{ window.dispatchEvent(new CustomEvent("voinnect_lang_change", { detail: l })); }catch(e){} }
+export function getLangLabel(l: Lang){ const f = LANGS.find(x=>x.code===l); return f ? f.flag + " " + f.label : l; }
+// Aliases some old files use
+export const useLanguage = useLang;
+export const getLanguage = getLang;
+export const setLanguage = setLangGlobal;
