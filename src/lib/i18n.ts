@@ -2,7 +2,7 @@
 // VOINNECT CENTRAL TRANSLATE - 1 FILE PUSAT, dipakai semua halaman
 // Cara pakai: import { useLang, t } from "@/lib/i18n"; const { lang } = useLang(); t(lang,"heroTitle1")
 // Bendera klik -> setLang -> semua halaman ikut ganti, tanpa reload, tanpa rubah file tiap halaman
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode, createElement } from "react";
 export type Lang = "id"|"en"|"zh"|"ja"|"ko";
 export const LANGS: {code:Lang; flag:string; label:string}[] = [
   {code:"id", flag:"🇮🇩", label:"Indonesia"},
@@ -87,7 +87,7 @@ export function LangProvider({children}:{children:ReactNode}){
   });
   const setLang = (l:Lang)=>{ setLangState(l); try{ localStorage.setItem("voinnect_lang",l); }catch(e){} };
   useEffect(()=>{ try{ const s = localStorage.getItem("voinnect_lang"); if(s) setLangState(s as Lang); }catch(e){} },[]);
-  return <Ctx.Provider value={{lang,setLang}}>{children}</Ctx.Provider>;
+  return createElement(Ctx.Provider, { value: { lang, setLang } }, children);
 }
 export function useLang(){ return useContext(Ctx); }
-export function LangFlags(){ const {lang,setLang} = useLang(); return (<div style={{display:"flex",gap:4,background:"rgba(255,255,255,0.15)",padding:"4px",borderRadius:999}}>{LANGS.map(x=>(<button key={x.code} onClick={()=>setLang(x.code)} title={x.label} style={{border:lang===x.code?"2px solid #FF6A00":"none",background:lang===x.code?"#fff":"transparent",cursor:"pointer",fontSize:16,padding:"2px 4px",borderRadius:999}}>{x.flag}</button>))}</div>); }
+export function LangFlags(){ const {lang,setLang} = useLang(); return createElement("div", { style: { display:"flex", gap:4, background:"rgba(255,255,255,0.15)", padding:"4px", borderRadius:999 } }, LANGS.map(x=>createElement("button", { key: x.code, onClick: ()=>setLang(x.code), title: x.label, style: { border: lang===x.code?"2px solid #FF6A00":"none", background: lang===x.code?"#fff":"transparent", cursor:"pointer", fontSize:16, padding:"2px 4px", borderRadius:999 } }, x.flag))); }
