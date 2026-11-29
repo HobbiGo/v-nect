@@ -63,4 +63,3 @@ export function LangFlags(){
     flags.map(x=> React.createElement("button", {key:x.l, title:x.label, onClick:()=>setLang(x.l), style:{border: lang===x.l ? "2px solid #FF6A00" : "1px solid rgba(255,255,255,0.4)", background: lang===x.l ? "#fff" : "rgba(255,255,255,0.15)", borderRadius:999, cursor:"pointer", fontSize:16, padding:"4px 6px", lineHeight:1}}, x.f))
   );
 }
-
