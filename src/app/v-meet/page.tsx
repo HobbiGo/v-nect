@@ -116,10 +116,12 @@ export default function VMeet(){
           <span style={{fontSize:12}}>👥 {liveCount} of 10 participants</span>
           <span style={{display:"flex",gap:2}}>{flag("id","🇮🇩")}{flag("en","🇺🇸")}{flag("zh","🇨🇳")}{flag("ja","🇯🇵")}{flag("ko","🇰🇷")}</span>
           <span style={{fontSize:16,opacity:0.7}}>⚙️</span>
-          <button onClick={leave} style={{background:"transparent",border:"none",color:"#fff",fontSize:18,cursor:"pointer"}}>✕</button>
+          <a href="/" style={{background:"#FF6A00",color:"#fff",textDecoration:"none",padding:"8px 14px",borderRadius:999,fontSize:13,fontWeight:900}}>← Back Home</a><button onClick={leave} style={{background:"transparent",border:"none",color:"#fff",fontSize:18,cursor:"pointer"}}>✕</button>
         </div>
       </div>
 
+      {/* BACK HOME - selalu keliatan, jangan hilang */}
+      <div style={{marginTop:10}}><a href="/" style={{display:"inline-block",background:"#fff",color:"#0A1A33",textDecoration:"none",padding:"8px 14px",borderRadius:999,fontSize:13,fontWeight:900}}>← Back Home • Ke Halaman Utama</a></div>
       {/* NAMA + ROOM - 1 baris kecil, hilang setelah LIVE */}
       {!tested && <div style={{display:"flex",gap:8,marginTop:10,flexWrap:"wrap"}}>
         <input value={name} onChange={e=>setName(e.target.value)} placeholder="Nama Kamu (contoh: Johan)" style={{flex:1,minWidth:140,padding:12,borderRadius:12,border:"1px solid rgba(255,255,255,0.25)",background:"rgba(255,255,255,0.1)",color:"#fff",fontSize:14}}/>
