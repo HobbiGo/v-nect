@@ -23,6 +23,7 @@ export default function Home(){
   const [comments, setComments] = useState<Record<number, string[]>>({});
   const [cart, setCart] = useState(0);
   const [showComments, setShowComments] = useState<Record<number, boolean>>({});
+  const [soundOn, setSoundOn] = useState(false); // TikTok: sekali tap, semua video bersuara
 
   useEffect(()=>{ try{ const n = localStorage.getItem("voinnect_name"); const logged = localStorage.getItem("voinnect_login"); if(logged==="1"){ setIsLogin(true); if(n) setUserName(n); } }catch{} },[]);
   function doLogin(){ setIsLogin(true); try{ localStorage.setItem("voinnect_login","1"); localStorage.setItem("voinnect_name", userName); }catch{} }
@@ -77,11 +78,12 @@ export default function Home(){
           </div>
           {isLogin && <div style={{marginTop:12,fontSize:13}}>🛒 {T("Keranjang","Cart","购物车","カート","장바구니")}: {cart} • {T("Selamat datang kembali","Welcome back","欢迎回来","おかえりなさい","다시 오신 것을 환영합니다")}, {userName}</div>}
         </div>
-        {/* LOGO BARU - tengah, nyatu warna website, TANPA HARGA */}
-        <div style={{background:"transparent",borderRadius:16,padding:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",alignSelf:"center"}}>
-          <img src="/images/logonew-v-nect.png" className="hero-logo" style={{width:"100%",maxWidth:280,height:"auto",objectFit:"contain",filter:"drop-shadow(0 12px 24px rgba(0,0,0,0.35))"}} alt="V-NECT Logo" onError={(e:any)=>{ e.target.style.display="none"; }} />
-          <div style={{color:"#fff",fontWeight:800,marginTop:2,fontSize:14}}>VOINNECT • Global B2B Hub</div>
-          <div style={{color:"rgba(255,255,255,0.8)",fontSize:12,marginTop:2}}>Chat • Meet • Trade — All in One</div>
+        {/* HERO KANAN - GLOBE PERSIS FOTO, bukan logo */}
+        <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",alignSelf:"center"}}>
+          <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80" style={{width:"100%",maxWidth:360,height:"auto",objectFit:"contain",filter:"drop-shadow(0 12px 24px rgba(0,0,0,0.4))",borderRadius:16}} alt="Global Network Globe" />
+          <div style={{color:"#fff",fontWeight:800,marginTop:8,fontSize:13,textAlign:"center"}}>VOINNECT • Global B2B Hub</div>
+          <div style={{color:"rgba(255,255,255,0.75)",fontSize:11,marginTop:2,textAlign:"center"}}>Chat • Meet • Trade — All in One</div>
+        </div>
         </div>
       </div>
 
@@ -97,9 +99,11 @@ export default function Home(){
             <div key={p.id} id={"post-"+p.id} style={{background:"#fff",borderRadius:16,padding:16,boxShadow:"0 4px 16px rgba(0,0,0,0.06)"}}>
               <div style={{display:"flex",gap:10,alignItems:"center"}}><img src={p.img} style={{width:44,height:44,borderRadius:"50%",objectFit:"cover"}} alt="" /><div><div style={{fontWeight:800}}>{p.name} ✓</div><div style={{fontSize:12,color:"#666"}}>{p.role} • {p.time}</div></div><span style={{marginLeft:"auto",fontSize:12,background:"#EAF7EE",padding:"4px 8px",borderRadius:999}}>● LIVE</span></div>
               <p style={{margin:"12px 0",fontSize:14,lineHeight:1.6}}>{p.text}</p>
-              {p.id===1 ? <div style={{position:"relative",borderRadius:12,overflow:"hidden",background:"#000"}}>
-                <video src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" controls playsInline preload="metadata" style={{width:"100%",height:220,objectFit:"cover",display:"block"}} />
-                <div style={{position:"absolute",top:8,left:8,background:"#FF6A00",color:"#fff",fontSize:11,fontWeight:900,padding:"5px 10px",borderRadius:999}}>🎬 VIDEO • Tap ▶️ Langsung Ada Suara</div>
+              {p.id===1 ? <div style={{position:"relative",borderRadius:12,overflow:"hidden",background:"#000"}} onClick={()=>setSoundOn(s=>!s)}>
+                <video src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoPlay muted={!soundOn} loop playsInline preload="auto" style={{width:"100%",height:280,objectFit:"cover",display:"block"}} />
+                <div style={{position:"absolute",top:8,left:8,background:soundOn?"#22C55E":"#FF6A00",color:"#fff",fontSize:11,fontWeight:900,padding:"5px 10px",borderRadius:999}}>{soundOn ? "🔊 SUARA ON • Kayak TikTok" : "🔇 Tap Video Untuk Suara • Kayak TikTok"}</div>
+                <div style={{position:"absolute",bottom:8,right:8,background:"rgba(0,0,0,0.65)",color:"#fff",fontSize:12,fontWeight:900,padding:"6px 10px",borderRadius:999}}>{soundOn ? "🔊" : "🔇"}</div>
+                {!soundOn && <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{width:64,height:64,borderRadius:"50%",background:"rgba(255,255,255,0.9)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}}>▶️</span></div>}
               </div> : <img src={p.product} style={{width:"100%",height:220,objectFit:"cover",borderRadius:12}} alt="" />}
               <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
                 <button onClick={()=>{ if(!isLogin){ alert("Sign In dulu untuk Like!"); return; } toggleLike(p.id); }} style={{background: liked[p.id] ? "#FFE4E6" : "#f6f7fb",border:"none",borderRadius:999,padding:"8px 14px",fontWeight:800,cursor:"pointer"}}>{liked[p.id]?"❤️":"🤍"} {p.likes} Like</button>
