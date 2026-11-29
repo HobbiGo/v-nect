@@ -1,6 +1,7 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect } from "react";
-// i18n PUSAT v5 - SEMUA kata V-Meet + panduan cara pakai sudah ada di 5 bahasa, tidak ada lagi kode mentah seperti createRoom / testCamera yang kelepas ke layar
+// i18n PUSAT v5 FIX BUILD - Versi .ts TANPA JSX, jadi bisa dipaste ke src/lib/i18n.ts dan Vercel tidak Failed lagi
+// Isi translate SAMA PERSIS kayak v5, cuma LangProvider + LangFlags ditulis pakai React.createElement, bukan <...>
 export type Lang = "id"|"en"|"zh"|"ja"|"ko";
 const DICT: Record<string, Record<Lang,string>> = {
   feedTitle:{id:"Business Feed",en:"Business Feed",zh:"商业动态",ja:"ビジネスフィード",ko:"비즈니스 피드"},
@@ -19,7 +20,6 @@ const DICT: Record<string, Record<Lang,string>> = {
   buy:{id:"Beli",en:"Buy",zh:"购买",ja:"買う",ko:"구매"},
   addCart:{id:"Add to Cart",en:"Add to Cart",zh:"加入购物车",ja:"カートに追加",ko:"장바구니에 추가"},
   follow:{id:"Follow",en:"Follow",zh:"关注",ja:"フォロー",ko:"팔로우"},
-  // V-MEET - SEMUA KATA VIDEO, JANGAN ADA YANG KETINGGALAN
   createRoom:{id:"Buat Room",en:"Create Room",zh:"创建房间",ja:"ルームを作成",ko:"방 만들기"},
   joinMeeting:{id:"Gabung Pertemuan",en:"Join Meeting",zh:"加入会议",ja:"会議に参加",ko:"회의 참가"},
   testCamera:{id:"Tes Kamera",en:"Test Camera",zh:"测试摄像头",ja:"カメラをテスト",ko:"카메라 테스트"},
@@ -52,8 +52,15 @@ export function LangProvider({children}:{children:React.ReactNode}){
   const [lang,setLang] = useState<Lang>("id");
   useEffect(()=>{ try{ const s = localStorage.getItem("voinnect_lang") as Lang; if(s && ["id","en","zh","ja","ko"].includes(s)) setLang(s); }catch{} },[]);
   const set = (l:Lang)=>{ setLang(l); try{ localStorage.setItem("voinnect_lang", l); }catch{} };
-  return <Ctx.Provider value={{lang, setLang:set}}>{children}</Ctx.Provider>;
+  return React.createElement(Ctx.Provider, {value:{lang, setLang:set}}, children);
 }
 export function useLang(){ return useContext(Ctx); }
 export function t(lang:Lang, key:string): string { const d = (DICT as any)[key]; if(!d) return key; return d[lang] || d["id"] || key; }
-export function LangFlags(){ const { lang, setLang } = useLang(); const flags: {l:Lang; f:string; label:string}[] = [{l:"id",f:"🇮🇩",label:"Indonesia"},{l:"en",f:"🇺🇸",label:"English"},{l:"zh",f:"🇨🇳",label:"Chinese"},{l:"ja",f:"🇯🇵",label:"Japanese"},{l:"ko",f:"🇰🇷",label:"Korean"}]; return (<div style={{display:"flex",gap:4}}>{flags.map(x=>(<button key={x.l} title={x.label} onClick={()=>setLang(x.l)} style={{border: lang===x.l ? "2px solid #FF6A00" : "1px solid rgba(255,255,255,0.4)", background: lang===x.l ? "#fff" : "rgba(255,255,255,0.15)", borderRadius:999, cursor:"pointer", fontSize:16, padding:"4px 6px", lineHeight:1}}>{x.f}</button>))}</div>); }
+export function LangFlags(){
+  const { lang, setLang } = useLang();
+  const flags: {l:Lang; f:string; label:string}[] = [{l:"id",f:"🇮🇩",label:"Indonesia"},{l:"en",f:"🇺🇸",label:"English"},{l:"zh",f:"🇨🇳",label:"Chinese"},{l:"ja",f:"🇯🇵",label:"Japanese"},{l:"ko",f:"🇰🇷",label:"Korean"}];
+  return React.createElement("div", {style:{display:"flex",gap:4}},
+    flags.map(x=> React.createElement("button", {key:x.l, title:x.label, onClick:()=>setLang(x.l), style:{border: lang===x.l ? "2px solid #FF6A00" : "1px solid rgba(255,255,255,0.4)", background: lang===x.l ? "#fff" : "rgba(255,255,255,0.15)", borderRadius:999, cursor:"pointer", fontSize:16, padding:"4px 6px", lineHeight:1}}, x.f))
+  );
+}
+
