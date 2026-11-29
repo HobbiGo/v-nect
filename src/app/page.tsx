@@ -36,6 +36,16 @@ export default function Home(){
   const T = (id:string, en:string, zh:string, ja:string, ko:string) => lang==="id"?id:lang==="en"?en:lang==="zh"?zh:lang==="ja"?ja:ko;
 
   return <div style={{background:"#f6f7fb",minHeight:"100vh",fontFamily:"system-ui",color:"#0A1A33"}}>
+    <style>{`
+      .hero-presisi{ padding:16px !important; gap:12px !important; align-items:center !important; }
+      .hero-logo{ max-width:280px !important; width:100% !important; }
+      @media (max-width:640px){
+        .hero-presisi{ grid-template-columns:1fr !important; padding:14px !important; gap:8px !important; text-align:left !important; }
+        .hero-presisi h1{ font-size:26px !important; line-height:1.15 !important; margin:8px 0 8px !important; }
+        .hero-logo{ max-width:220px !important; margin:0 auto !important; display:block !important; }
+        .hero-sub{ font-size:13px !important; line-height:1.5 !important; }
+      }
+    `}</style>
     {/* HEADER - 2 keadaan, tidak dicampur */}
     <div style={{background:"#0A1A33",color:"#fff",position:"sticky",top:0,zIndex:50}}>
       <div style={{maxWidth:1080,margin:"0 auto",padding:"12px 14px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
@@ -56,11 +66,11 @@ export default function Home(){
 
     {/* HERO - Connect Beyond Boundaries - bersih, tanpa bar dobel */}
     <div style={{maxWidth:1080,margin:"0 auto",padding:14}}>
-      <div style={{background:"linear-gradient(135deg,#0A1A33 0%,#1E3A8A 100%)",borderRadius:22,padding:24,display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:20,alignItems:"center",color:"#fff",overflow:"hidden"}}>
+      <div className="hero-presisi" style={{background:"linear-gradient(135deg,#0A1A33 0%,#1E3A8A 100%)",borderRadius:18,padding:16,display:"grid",gridTemplateColumns:"1.15fr 1fr",gap:12,alignItems:"center",color:"#fff",overflow:"hidden"}}>
         <div>
           <div style={{fontSize:11,letterSpacing:2,fontWeight:800,color:"#FFB37A"}}>VOINNECT • GLOBAL B2B MARKETPLACE</div>
-          <h1 style={{fontSize:36,lineHeight:1.1,margin:"12px 0 10px",fontWeight:900}}>{T("Connect Beyond Boundaries","Connect Beyond Boundaries","超越边界","境界を超えてつながる","경계를 넘어 연결")}</h1>
-          <p style={{fontSize:14,lineHeight:1.6,opacity:0.9,margin:0}}>{T("Your all-in-one global B2B hub to chat, meet, and trade. Find verified suppliers, negotiate with real-time translation, request samples, and close deals — all without switching apps.","Your all-in-one global B2B hub to chat, meet, and trade. Find verified suppliers, negotiate with real-time translation, request samples, and close deals — all without switching apps.","您的一站式全球B2B中心，可聊天、会面和交易。寻找经过验证的供应商，通过实时翻译进行谈判，索取样品并达成交易 — 无需切换应用。","チャット、ミーティング、取引ができるオールインワンのグローバルB2Bハブ。認証済みサプライヤーを見つけ、リアルタイム翻訳で交渉し、サンプルを依頼し、取引を成立 — アプリを切り替える必要はありません。","채팅, 미팅, 거래를 위한 올인원 글로벌 B2B 허브. 검증된 공급업체를 찾고, 실시간 번역으로 협상하고, 샘플을 요청하고, 거래를 성사하세요 — 앱을 전환할 필요 없이.")}</p>
+          <h1 style={{fontSize:32,lineHeight:1.15,margin:"12px 0 10px",fontWeight:900}}>{T("Connect Beyond Boundaries","Connect Beyond Boundaries","超越边界","境界を超えてつながる","경계를 넘어 연결")}</h1>
+          <p className="hero-sub" style={{fontSize:14,lineHeight:1.6,opacity:0.9,margin:0}}>{T("Your all-in-one global B2B hub to chat, meet, and trade. Find verified suppliers, negotiate with real-time translation, request samples, and close deals — all without switching apps.","Your all-in-one global B2B hub to chat, meet, and trade. Find verified suppliers, negotiate with real-time translation, request samples, and close deals — all without switching apps.","您的一站式全球B2B中心，可聊天、会面和交易。寻找经过验证的供应商，通过实时翻译进行谈判，索取样品并达成交易 — 无需切换应用。","チャット、ミーティング、取引ができるオールインワンのグローバルB2Bハブ。認証済みサプライヤーを見つけ、リアルタイム翻訳で交渉し、サンプルを依頼し、取引を成立 — アプリを切り替える必要はありません。","채팅, 미팅, 거래를 위한 올인원 글로벌 B2B 허브. 검증된 공급업체를 찾고, 실시간 번역으로 협상하고, 샘플을 요청하고, 거래를 성사하세요 — 앱을 전환할 필요 없이.")}</p>
           <div style={{display:"flex",gap:10,marginTop:16,flexWrap:"wrap"}}>
             {!isLogin && <a href="/auth" style={{background:"#FF6A00",color:"#fff",textDecoration:"none",padding:"12px 18px",borderRadius:999,fontWeight:900,fontSize:14}}>Create Free Account →</a>}
             <a href="#feed" style={{background:"#fff",color:"#0A1A33",textDecoration:"none",padding:"12px 18px",borderRadius:999,fontWeight:900,fontSize:14}}>Explore Business Feed ↓</a>
@@ -69,7 +79,7 @@ export default function Home(){
         </div>
         {/* LOGO BARU - tengah, nyatu warna website, TANPA HARGA */}
         <div style={{background:"transparent",borderRadius:16,padding:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",alignSelf:"center"}}>
-          <img src="/images/logonew-v-nect.png" style={{width:"100%",maxWidth:380,height:"auto",objectFit:"contain",filter:"drop-shadow(0 12px 24px rgba(0,0,0,0.35))"}} alt="V-NECT Logo" onError={(e:any)=>{ e.target.style.display="none"; }} />
+          <img src="/images/logonew-v-nect.png" className="hero-logo" style={{width:"100%",maxWidth:280,height:"auto",objectFit:"contain",filter:"drop-shadow(0 12px 24px rgba(0,0,0,0.35))"}} alt="V-NECT Logo" onError={(e:any)=>{ e.target.style.display="none"; }} />
           <div style={{color:"#fff",fontWeight:800,marginTop:2,fontSize:14}}>VOINNECT • Global B2B Hub</div>
           <div style={{color:"rgba(255,255,255,0.8)",fontSize:12,marginTop:2}}>Chat • Meet • Trade — All in One</div>
         </div>
