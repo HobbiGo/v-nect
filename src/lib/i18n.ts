@@ -104,3 +104,22 @@ export function getLangLabel(l: Lang){ const f = LANGS.find(x=>x.code===l); retu
 export const useLanguage = useLang;
 export const getLanguage = getLang;
 export const setLanguage = setLangGlobal;
+
+// ---- V3: Super compat - export SEMUA nama yang mungkin dipakai file lama ----
+// Biar tidak error lagi "has no exported member 'xxx'" - semua alias ada di sini
+export function translate(lang:Lang, key:string){ return t(lang, key); }
+export function useTranslation(){ const { lang, setLang } = useLang(); return { lang, setLang, t: (k:string)=>t(lang,k), translate: (k:string)=>t(lang,k) }; }
+export const LanguageProvider = LangProvider;
+export const LangContext = Ctx;
+export const LanguageFlags = LangFlags;
+export const LanguageSwitcher = LangFlags;
+export const setLang = setLangGlobal;
+export const getCurrentLang = getLang;
+export const currentLang = getLang;
+export const changeLang = setLangGlobal;
+export const changeLanguage = setLangGlobal;
+export const LANG_OPTIONS = LANGS;
+export const LANGUAGES = LANGS;
+export const SUPPORTED_LANGS = LANGS;
+export const DEFAULT_LANG: Lang = "id";
+export default { t, translate, getLang, setLang: setLangGlobal, useLang, LangProvider, LANGS };
