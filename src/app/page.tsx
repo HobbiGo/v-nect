@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 const FEED0 = [
   { id:1, name:"Johan Wijay", role:"Owner • Baru saja", text:"hello join ya 🚀", img:"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80", product:"https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1000&q=80", price:"Hubungi", likes:0, comments:0 },
   { id:2, name:"Andi Saputra", role:"Supplier • Batik", text:"Batik Tulis Solo — Ready Stock! Bulk order welcome.", img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80", product:"https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800&q=80", price:"Rp 185.000", likes:128, comments:12 },
-]; 
+];
 export default function HomeKeren(){
   const { lang, setLang } = useLang();
   const [isLogin,setIsLogin]=useState(true);
@@ -57,7 +57,7 @@ export default function HomeKeren(){
       {/* HERO - serigala + globe persis gambar */}
       <div className="hero-keren" style={{marginTop:12,background:"linear-gradient(135deg,#040B1E 0%,#0A1A33 55%,#0B2A6B 100%)",border:"1px solid rgba(255,255,255,0.12)",padding:22,display:"grid",gridTemplateColumns:"1.1fr 1fr",gap:16,alignItems:"center"}}>
         <div><div style={{fontSize:11,letterSpacing:2,opacity:0.8}}>V-NECT • GLOBAL B2B MARKETPLACE</div><h1 style={{fontSize:36,lineHeight:1.05,margin:"12px 0",fontWeight:900}}>Connect Beyond<br/><span style={{color:"#38BDF8"}}>Boundaries.</span></h1><p style={{fontSize:13,lineHeight:1.6,opacity:0.85,margin:0}}>Your all-in-one global B2B hub to chat, meet, and trade. Find verified suppliers, negotiate with real-time translation, request samples, and close deals — all without switching apps.</p><div style={{display:"flex",gap:10,marginTop:16,flexWrap:"wrap"}}><a href="#feed" style={{background:"#2563EB",color:"#fff",textDecoration:"none",padding:"11px 18px",borderRadius:999,fontWeight:900,fontSize:13}}>Explore Business Feed →</a><a href="/v-meet" style={{background:"rgba(255,255,255,0.12)",color:"#fff",textDecoration:"none",padding:"11px 18px",borderRadius:999,fontWeight:800,fontSize:13}}>▶ Watch Demo</a></div><div style={{display:"flex",gap:14,marginTop:14,fontSize:12,opacity:0.85,flexWrap:"wrap"}}><span>🌐 Global Network</span><span>🛡 Trusted & Secure</span><span>⚡ Real-Time Connect</span></div></div>
-        <div style={{position:"relative",textAlign:"center"}}><img src="/images/globe-network-transparent.png" style={{width:"100%",borderRadius:16,opacity:1,objectFit:"contain"}} alt="" />{e.currentTarget.style.display="none";}} alt="v-nect wolf" /></div>
+        <div style={{position:"relative",textAlign:"center"}}><img src="/images/globe-network-transparent.png" style={{width:"100%",borderRadius:16,opacity:1,objectFit:"contain"}} alt="globe" /></div>
       </div>
       {/* FEED */}
       <div id="feed" style={{marginTop:16}}>
