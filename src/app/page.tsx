@@ -16,7 +16,8 @@ export default function HomeVisualHP(){
  const [lg,setLg]=useState("id"); const [q,setQ]=useState(""); const [tab,setTab]=useState("For You");
  const [showCreate,setShowCreate]=useState(false); const [cType,setCType]=useState("Post");
  const [t1,setT1]=useState(""); const [t2,setT2]=useState(""); const [idn,setIdn]=useState("Personal");
- const [inS,setInS]=useState(false); const [showSignIn,setShowSignIn]=useState(false); const [em,setEm]=useState(""); const [pw,setPw]=useState(""); const [showPw,setShowPw]=useState(false); const [err,setErr]=useState(""); // FIX SIGN OUT: default tamu, jangan true - biar refresh gak auto Sign In const [showProf,setShowProf]=useState(false); const [showFlags,setShowFlags]=useState(false);
+ const [inS,setInS]=useState(false); const [showSignIn,setShowSignIn]=useState(false); const [em,setEm]=useState(""); const [pw,setPw]=useState(""); const [showPw,setShowPw]=useState(false); const [err,setErr]=useState("");
+ const [showProf,setShowProf]=useState(false); const [showFlags,setShowFlags]=useState(false);
  const [posts,setPosts]=useState([
   {id:1,owner:"V-MECT",ver:true,time:"2h ago • Global",title:"🚀 The future is connected. Join the V-NECT ecosystem today!!",tags:"#VNECT #GlobalBusiness #Innovation #Together...",img:"https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80",likes:12400,liked:false,fo:false,cm:842,sh:1200,nc:"",sc:false},
   {id:2,owner:"V-Market",ver:true,time:"4h ago • Marketplace",title:"Premium Business Products",sub:"Upgrade Your Business with V-NECT Marketplace",img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80",likes:890,liked:false,fo:false,cm:120,sh:45,nc:"",sc:false,hot:true},
