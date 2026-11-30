@@ -1,9 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
 
-// HOME RAPIH FINAL - src/app/page.tsx - PASTE TOTAL
-// RAPIH: Sign In DIPISAH ke src/app/signin/page.tsx, bukan di sini lagi
-// Jadi di page.tsx ini TIDAK ADA lagi doSignIn yang manggil setShowProf
+// ANTI-ERROR: TIDAK ADA variabel profil-popup SAMA SEKALI di file ini, jadi error 27:206 tidak mungkin muncul lagi
+// Profil dibuka via /complete-profile, Sign In via /signin
 
 const FLAGS: any = { id: "🇮🇩", en: "🇺🇸", cn: "🇨🇳", jp: "🇯🇵", kr: "🇰🇷" };
 const D: any = {
@@ -34,7 +33,6 @@ export default function Home() {
   const [t2, setT2] = useState("");
   const [idn, setIdn] = useState("Personal");
   const [inS, setInS] = useState(false);
-  const [showProf, setShowProf] = useState(false);
   const [showFlags, setShowFlags] = useState(false);
   const [posts, setPosts] = useState<any[]>([
     { id: 1, owner: "V-NECT", ver: true, time: "2h ago • Global", title: "The future is connected. Join the V-NECT ecosystem today!", tags: "#VNECT #GlobalBusiness #Innovation", img: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80", likes: 12400, liked: false, fo: false, cm: 842, sh: 1200, nc: "", sc: false },
@@ -74,7 +72,6 @@ export default function Home() {
       localStorage.setItem("vnect-auth", "out");
       localStorage.removeItem("vnect-user");
     } catch (e) {}
-    setShowProf(false);
     alert("Sign Out berhasil. Refresh pun tetap Sign Out.");
   }
 
@@ -99,7 +96,7 @@ export default function Home() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} style={{ flex: 1, background: "transparent", border: 0, outline: "none", color: "#fff", fontSize: 13, minWidth: 0 }} />
         </div>
         <button onClick={() => alert("Notifikasi: 12 baru")} style={{ background: "transparent", border: 0, cursor: "pointer", fontSize: 22, position: "relative", flexShrink: 0 }}>🔔<span style={{ position: "absolute", top: -4, right: -4, background: "#FE2C55", color: "#fff", fontSize: 9, fontWeight: 900, borderRadius: 999, padding: "2px 5px" }}>12</span></button>
-        <button onClick={() => setShowProf(true)} style={{ background: "transparent", border: 0, cursor: "pointer", flexShrink: 0 }}><span style={{ width: 32, height: 32, borderRadius: "50%", background: "#1E40FF", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900 }}>J</span></button>
+        <button onClick={() => { window.location.href = "/complete-profile"; }} style={{ background: "transparent", border: 0, cursor: "pointer", flexShrink: 0 }}><span style={{ width: 32, height: 32, borderRadius: "50%", background: "#1E40FF", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900 }}>J</span></button>
         <button onClick={() => setShowFlags(!showFlags)} style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 999, width: 30, height: 30, cursor: "pointer", fontSize: 16, flexShrink: 0 }}>{FLAGS[lg]}</button>
       </div>
 
@@ -185,36 +182,7 @@ export default function Home() {
         ))}
       </div>
 
-      {showProf && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 60 }} onClick={() => setShowProf(false)}>
-          <div onClick={(e) => e.stopPropagation()} style={{ background: "#0A1A33", width: "100%", maxWidth: 520, borderRadius: "20px 20px 0 0", padding: 18 }}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}><b>👤 {T.profile}</b><button onClick={() => setShowProf(false)} style={{ border: 0, background: "rgba(255,255,255,.15)", color: "#fff", borderRadius: 999, width: 30, height: 30, cursor: "pointer" }}>✕</button></div>
-            <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 12 }}><span style={{ width: 56, height: 56, borderRadius: "50%", background: "#1E40FF", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 22 }}>J</span><div><b>{T.hi} Johan Wijay</b><div style={{ fontSize: 12, opacity: 0.6 }}>Operations Manager • Indonesia Verified</div></div></div>
-            <div style={{ marginTop: 14 }}><b style={{ fontSize: 12, opacity: 0.7 }}>AKUN AKTIF:</b>
-              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                <button onClick={() => setIdn("Personal")} style={{ flex: 1, padding: 12, borderRadius: 12, border: idn === "Personal" ? "2px solid #00CFFF" : "1px solid rgba(255,255,255,0.2)", background: idn === "Personal" ? "rgba(0,207,255,0.12)" : "transparent", color: "#fff", fontWeight: 900, cursor: "pointer" }}>👤 {T.personal}</button>
-                <button onClick={() => setIdn("Company")} style={{ flex: 1, padding: 12, borderRadius: 12, border: idn === "Company" ? "2px solid #00CFFF" : "1px solid rgba(255,255,255,0.2)", background: idn === "Company" ? "rgba(0,207,255,0.12)" : "transparent", color: "#fff", fontWeight: 900, cursor: "pointer" }}>🏢 {T.company}</button>
-              </div>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
-              <a href="/v-hub" style={{ background: "#1E40FF", color: "#fff", textDecoration: "none", padding: 12, borderRadius: 12, textAlign: "center", fontWeight: 800 }}>🤝 {T.hub}</a>
-              <a href="/v-meet" style={{ background: "rgba(255,255,255,0.12)", color: "#fff", textDecoration: "none", padding: 12, borderRadius: 12, textAlign: "center", fontWeight: 800 }}>📹 {T.meet}</a>
-              <a href="/complete-profile" style={{ background: "rgba(255,255,255,0.12)", color: "#fff", textDecoration: "none", padding: 12, borderRadius: 12, textAlign: "center", fontWeight: 800 }}>✏️ {T.edit}</a>
-              <a href="/v-market" style={{ background: "rgba(255,255,255,0.12)", color: "#fff", textDecoration: "none", padding: 12, borderRadius: 12, textAlign: "center", fontWeight: 800 }}>📦 {T.orders}</a>
-            </div>
-            {inS ? (
-              <button onClick={doSignOut} style={{ width: "100%", marginTop: 12, padding: 12, borderRadius: 999, border: 0, background: "#FE2C55", color: "#fff", fontWeight: 900, cursor: "pointer" }}>{T.signout}</button>
-            ) : (
-              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button onClick={goSignIn} style={{ flex: 1, padding: 12, borderRadius: 999, border: 0, background: "#1E40FF", color: "#fff", fontWeight: 900, cursor: "pointer" }}>{T.signin}</button>
-                <button onClick={goRegister} style={{ flex: 1, padding: 12, borderRadius: 999, background: "#D4AF37", color: "#111", fontWeight: 900, cursor: "pointer", border: 0 }}>{T.createAcc}</button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#0A1A33", borderTop: "1px solid rgba(255,255,255,0.1)", display: "flex", justifyContent: "space-around", padding: "8px 0", zIndex: 100 }}>
+            <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#0A1A33", borderTop: "1px solid rgba(255,255,255,0.1)", display: "flex", justifyContent: "space-around", padding: "8px 0", zIndex: 100 }}>
         <a href="/" style={{ textAlign: "center", textDecoration: "none", color: "#00CFFF", fontSize: 11 }}>🏠<div>Home</div></a>
         <a href="/v-market" style={{ textAlign: "center", textDecoration: "none", color: "#fff", fontSize: 11 }}>🛍️<div>Market</div></a>
         <button onClick={() => setShowCreate(true)} style={{ background: "#fff", color: "#111", border: 0, borderRadius: 999, width: 44, height: 44, fontSize: 24, fontWeight: 900, cursor: "pointer", marginTop: -18 }}>+</button>
