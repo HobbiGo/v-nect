@@ -1,11 +1,4 @@
-/* No.8 HP Presisi - V-NECT */
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;overflow-x:hidden;max-width:100vw;width:100%}
-img,video{max-width:100%;height:auto;display:block}
-input,select,textarea,button{max-width:100%}
-@media(max-width:640px){
-  *{max-width:100vw!important}
-  input,select,textarea{font-size:16px!important}
-  h1{font-size:24px!important}
-  h2{font-size:18px!important}
-}
+import "./globals.css";
+export const metadata={title:"V-NECT - Connect Beyond Boundaries",description:"Your all-in-one global B2B hub"};
+export default function RootLayout({children}:{children:React.ReactNode}){
+return (<html lang="id"><body style={{margin:0,padding:0,overflowX:"hidden",maxWidth:"100vw",boxSizing:"border-box",background:"#040B1E"}}><div style={{width:"100%",maxWidth:"100vw",overflowX:"hidden",boxSizing:"border-box"}}>{children}</div></body></html>);}
