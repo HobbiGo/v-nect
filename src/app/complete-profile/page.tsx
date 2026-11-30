@@ -1,75 +1,12 @@
 "use client";
-import { useState } from "react";
-import { LangProvider, useLang, t, LangFlags } from "@/lib/i18n";
-export const dynamic = "force-dynamic";
-// COMPLETE PROFILE FIX - Teman Metta mentok di City: Bekasi itu placeholder, bukan isi. Sekarang dibenerin.
-// - Label HITAM TEBAL (dulu putih di atas putih, tidak keliatan)
-// - Placeholder abu-abu pudar + tulisan "Ketik...", isi beneran HITAM TEBAL - jadi ketauan mana yang sudah keisi mana yang masih kosong
-// - SEMUA input onChange nyambung ke state-nya masing-masing (dulu City tidak nyambung, makanya validasi selalu bilang "Isi Kota dulu" walau keliatan Bekasi)
-// - Save: trim semua, cek satu-satu, kalau lolos langsung SAVE ke data kita (localStorage voinnect_profile + voinnect_users) + pindah ke Home, foto muncul di atas
-function ProfileInner(){
-  const { lang } = useLang();
-  const [name,setName] = useState("");
-  const [position,setPosition] = useState("");
-  const [country,setCountry] = useState("Indonesia");
-  const [province,setProvince] = useState("");
-  const [city,setCity] = useState("");
-  const [phone,setPhone] = useState("");
-  const [email,setEmail] = useState("");
-  const [password,setPassword] = useState("");
-  const [company,setCompany] = useState("");
-  const [photo,setPhoto] = useState("");
-  const [err,setErr] = useState("");
-  const [saving,setSaving] = useState(false);
-  const label: React.CSSProperties = { fontSize:13, fontWeight:800, color:"#0A1A33", display:"block", marginBottom:6, marginTop:14 };
-  const input: React.CSSProperties = { width:"100%", padding:"13px 14px", borderRadius:14, border:"1px solid #D9DEE8", fontSize:15, color:"#111", background:"#fff", outline:"none", boxSizing:"border-box" };
-  const pickPhoto = (e:any)=>{ const f = e.target.files?.[0]; if(!f) return; const r = new FileReader(); r.onload = ()=> setPhoto(String(r.result)); r.readAsDataURL(f); };
-  const doSave = ()=>{
-    // Cek satu-satu, pakai trim() jadi spasi doang dianggap kosong, tapi "Bekasi" yang beneran ketik dianggap keisi
-    if(!name.trim()) return setErr("❌ Isi Nama dulu — contoh: Metta");
-    if(!position.trim()) return setErr("❌ Isi Position dulu — contoh: Owner / Manager / Staff");
-    if(!country.trim()) return setErr("❌ Pilih Country dulu");
-    if(!province.trim()) return setErr("❌ Isi Provinsi dulu — contoh: Jawa Barat");
-    if(!city.trim()) return setErr("❌ Isi Kota dulu — KETIK kota kamu di kolom City, jangan cuma liat contoh. Contoh: ketik Bekasi lalu cek tulisannya jadi HITAM.");
-    if(!phone.trim()) return setErr("❌ Isi Nomor HP aktif dulu — contoh: 08881596222");
-    if(!email.trim() || !email.includes("@")) return setErr("❌ Isi Email yang benar — contoh: meiliyana11922@gmail.com");
-    if(password.length < 6) return setErr("❌ Password minimal 6 karakter");
-    setErr(""); setSaving(true);
-    const profile = { name:name.trim(), position:position.trim(), country:country.trim(), province:province.trim(), city:city.trim(), phone:phone.trim(), email:email.trim(), password, company:company.trim(), photo, createdAt:new Date().toISOString() };
-    try{
-      localStorage.setItem("voinnect_name", profile.name);
-      localStorage.setItem("voinnect_person_photo", photo || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80");
-      localStorage.setItem("voinnect_profile", JSON.stringify(profile));
-      localStorage.setItem("voinnect_register", "1");
-      // Masuk ke DATA KITA: daftar semua user yang pernah daftar di HP ini
-      const list = JSON.parse(localStorage.getItem("voinnect_users")||"[]");
-      const filtered = list.filter((u:any)=>u.email !== profile.email);
-      filtered.push(profile);
-      localStorage.setItem("voinnect_users", JSON.stringify(filtered));
-    }catch{}
-    setTimeout(()=>{ window.location.href="/"; }, 600);
-  };
-  return (
-    <div style={{background:"#f6f7fb",minHeight:"100vh",fontFamily:"system-ui",padding:16}}>
-      <div style={{maxWidth:560,margin:"0 auto",background:"#fff",borderRadius:24,padding:20,boxShadow:"0 10px 28px rgba(0,0,0,0.08)"}}>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><b style={{fontSize:18}}>👤 Complete Profile — Buat Akun</b><LangFlags /></div>
-        <div style={{fontSize:12,color:"#666",marginTop:6}}>Isi semua sampai bawah. Yang tulisannya <b style={{color:"#111"}}>HITAM TEBAL = sudah keisi</b>. Yang tulisannya <span style={{color:"#999"}}>abu-abu pudar = masih contoh / belum keisi</span>. Jangan terkecoh contoh.</div>
-        <label style={label}>👤 Full Name — Nama Lengkap</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Ketik nama kamu... contoh: Metta" style={input} />
-        <label style={label}>💼 Position / Title — Owner / Manager / Staff</label><input value={position} onChange={e=>setPosition(e.target.value)} placeholder="Ketik jabatan... contoh: Owner" style={input} />
-        <label style={label}>🏢 Company — Nama Perusahaan (boleh kosong kalau belum ada)</label><input value={company} onChange={e=>setCompany(e.target.value)} placeholder="Ketik nama perusahaan..." style={input} />
-        <label style={label}>🌍 Country — Pilih bendera di atas, otomatis keisi</label><input value={country} onChange={e=>setCountry(e.target.value)} placeholder="Indonesia" style={input} />
-        <div style={{display:"flex",gap:10}}><div style={{flex:1}}><label style={label}>📍 Province — Provinsi</label><input value={province} onChange={e=>setProvince(e.target.value)} placeholder="Ketik provinsi... contoh: Jawa Barat" style={input} /></div><div style={{flex:1}}><label style={label}>🏙️ City — Kota *WAJIB DIKETIK*</label><input value={city} onChange={e=>setCity(e.target.value)} placeholder="Ketik kota kamu... contoh: Bekasi" style={{...input, border: city.trim() ? "2px solid #22C55E" : "1px solid #D9DEE8"}} /><div style={{fontSize:11, marginTop:4, color: city.trim() ? "#16A34A" : "#C00", fontWeight:700}}>{city.trim() ? `✅ Kota keisi: ${city} — sudah bisa Save` : "⚠️ Kota masih kosong — KETIK di sini sampai tulisannya HITAM"}</div></div></div>
-        <label style={label}>📱 Active Mobile Number — WA yang bisa dihubungi</label><input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Ketik nomor HP... contoh: 08881596222" style={input} inputMode="tel" />
-        <label style={label}>📧 Email Address</label><input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Ketik email... contoh: meiliyana11922@gmail.com" style={input} inputMode="email" />
-        <label style={label}>🔒 Password (min 6 karakter)</label><input value={password} onChange={e=>setPassword(e.target.value)} placeholder="Ketik password minimal 6 karakter..." style={input} type="password" />
-        <label style={label}>📸 Foto Profil (opsional — kalau tidak pilih, pakai foto default)</label><div style={{display:"flex",gap:10,alignItems:"center"}}>{photo ? <img src={photo} style={{width:56,height:56,borderRadius:"50%",objectFit:"cover",border:"2px solid #FF6A00"}} alt="" /> : <div style={{width:56,height:56,borderRadius:"50%",background:"#f6f7fb",display:"flex",alignItems:"center",justifyContent:"center",fontSize:24}}>👤</div>}<label style={{background:"#f6f7fb",padding:"10px 16px",borderRadius:999,fontWeight:800,cursor:"pointer",fontSize:13}}>📷 Pilih Foto<input type="file" accept="image/*" onChange={pickPhoto} style={{display:"none"}} /></label></div>
-        {err && <div style={{background:"#FDECEC",color:"#900",padding:"12px 14px",borderRadius:12,fontSize:13,marginTop:14,fontWeight:700}}>{err}</div>}
-        <button onClick={doSave} disabled={saving} style={{width:"100%",padding:"15px",borderRadius:999,border:"none",background:saving?"#999":"#FF6A00",color:"#fff",fontWeight:800,cursor:"pointer",marginTop:16,fontSize:15}}>{saving?"⏳ Menyimpan... ke Beranda...":"✅ Save & Create Account → Home"}</button>
-        <div style={{fontSize:12,color:"#666",textAlign:"center",marginTop:10}}>After Save → otomatis ke <b>Home</b>, foto profil muncul di atas dekat bendera, dan data kamu masuk ke <b>Data Kita (voinnect_users)</b>.</div>
-        <div style={{textAlign:"center",marginTop:12}}><a href="/" style={{color:"#0A1A33",fontWeight:800,textDecoration:"none"}}>← Back to Home</a></div>
-        <div style={{background:"#f6f7fb",padding:12,borderRadius:12,fontSize:12,marginTop:14,lineHeight:1.6}}><b>Buat teman kamu (Metta) coba lagi dengan file ini:</b><br/>1. Isi Nama: Metta<br/>2. Position: Owner<br/>3. Province: ketik <b>Jawa Barat</b> sampai hitam<br/>4. City: <b>KETIK Bekasi</b> sampai tulisannya hitam + muncul ✅ Kota keisi: Bekasi<br/>5. HP: 08881596222, Email: meiliyana11922@gmail.com, Password: isi 6+ karakter<br/>6. Klik Save → harus langsung ke Home, foto muncul di atas.</div>
-      </div>
-    </div>
-  );
+import { useState, useEffect } from "react";
+// PROFILE RAPIH - File: src/app/profile/page.tsx - paste total - HANYA Profile
+const FLAGS:any={id:"🇮🇩",en:"🇺🇸",cn:"🇨🇳",jp:"🇯🇵",kr:"🇰🇷"};
+const DICT:any={id:{profile:"PROFILE",edit:"Edit Profil",posts:"Postingan Saya",follow:"Follow",following:"✓ Following",upload:"Upload Foto → Feed",personal:"Personal",company:"Company",back:"← Back Home",name:"Nama",companyName:"Nama Company",bio:"Bio"},en:{profile:"PROFILE",edit:"Edit Profile",posts:"My Posts",follow:"Follow",following:"✓ Following",upload:"Upload Photo → Feed",personal:"Personal",company:"Company",back:"← Back Home",name:"Name",companyName:"Company Name",bio:"Bio"},cn:{profile:"个人资料",edit:"编辑资料",posts:"我的帖子",follow:"关注",following:"✓ 已关注",upload:"上传照片 → 动态",personal:"个人",company:"公司",back:"← 返回首页",name:"姓名",companyName:"公司名称",bio:"简介"},jp:{profile:"プロフィール",edit:"プロフィール編集",posts:"私の投稿",follow:"フォロー",following:"✓ フォロー中",upload:"写真をアップロード → フィード",personal:"個人",company:"会社",back:"← ホームに戻る",name:"名前",companyName:"会社名",bio:"自己紹介"},kr:{profile:"프로필",edit:"프로필 편집",posts:"내 게시물",follow:"팔로우",following:"✓ 팔로잉",upload:"사진 업로드 → 피드",personal:"개인",company:"회사",back:"← 홈으로",name:"이름",companyName:"회사명",bio:"소개"}};
+export default function Profile(){
+ const [lang,setLang]=useState("id"); const [name,setName]=useState("Johan Wijay"); const [company,setCompany]=useState("PT Johan Wijay"); const [bio,setBio]=useState("Operations Manager • Kopi & Batik • Indonesia"); const [identity,setIdentity]=useState("Personal"); const [photo,setPhoto]=useState("https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"); const [showEdit,setShowEdit]=useState(false); const [posts,setPosts]=useState([{title:"Kopi Gayo Panen Baru",likes:124},{title:"Batik Tulis Solo",likes:89}] as any[]); const T=DICT[lang]||DICT.id;
+ useEffect(()=>{try{const s=localStorage.getItem("vnect-lang")||localStorage.getItem("voinnect_lang"); if(s&&DICT[s]) setLang(s);}catch(e){}},[]);
+ function setL(l:string){setLang(l); try{localStorage.setItem("vnect-lang",l); localStorage.setItem("voinnect_lang",l);}catch(e){}}
+ function onFile(e:any){const f=e.target.files?.[0]; if(!f) return; const r=new FileReader(); r.onload=()=>setPhoto(String(r.result)); r.readAsDataURL(f);}
+ return <div style={{background:"#040B1E",minHeight:"100vh",color:"#fff",fontFamily:"system-ui",boxSizing:"border-box",paddingBottom:80}}><div style={{maxWidth:700,margin:"0 auto",padding:"14px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}><div style={{display:"flex",alignItems:"center",gap:8}}><img src="/images/V-NECT-logo.png" style={{width:40,height:40,objectFit:"contain"}} alt="V-NECT" /><b>{T.profile}</b></div><div style={{display:"flex",gap:4}}>{Object.entries(FLAGS).map(([k,v]:any)=>(<button key={k} onClick={()=>setL(k)} style={{background:lang===k?"#1E40FF":"rgba(255,255,255,0.12)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:999,width:32,height:32,fontSize:16,cursor:"pointer"}}>{v}</button>))}</div><a href="/" style={{background:"#fff",color:"#111",textDecoration:"none",padding:"8px 14px",borderRadius:999,fontWeight:900,fontSize:13}}>{T.back}</a></div><div style={{maxWidth:700,margin:"0 auto",padding:"0 14px"}}><div style={{background:"#0A1A33",borderRadius:20,padding:18,textAlign:"center"}}><img src={photo} style={{width:100,height:100,borderRadius:"50%",objectFit:"cover"}} alt="" /><h2 style={{margin:"10px 0 4px"}}>{name}</h2><div style={{opacity:.7,fontSize:13}}>{identity} • {company}</div><p style={{fontSize:13,opacity:.8}}>{bio}</p><div style={{display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap"}}><button onClick={()=>setShowEdit(true)} style={{background:"#1E40FF",color:"#fff",border:0,borderRadius:999,padding:"9px 16px",fontWeight:800,cursor:"pointer"}}>{T.edit}</button><label style={{background:"rgba(255,255,255,0.12)",padding:"9px 16px",borderRadius:999,cursor:"pointer",fontWeight:800,fontSize:13}}>{T.upload}<input type="file" accept="image/*" onChange={onFile} style={{display:"none"}} /></label></div><div style={{display:"flex",gap:6,justifyContent:"center",marginTop:12}}><button onClick={()=>setIdentity("Personal")} style={{padding:"8px 16px",borderRadius:999,border:0,background:identity==="Personal"?"#1E40FF":"rgba(255,255,255,0.12)",color:"#fff",fontWeight:800,cursor:"pointer"}}>{T.personal}</button><button onClick={()=>setIdentity("Company")} style={{padding:"8px 16px",borderRadius:999,border:0,background:identity==="Company"?"#1E40FF":"rgba(255,255,255,0.12)",color:"#fff",fontWeight:800,cursor:"pointer"}}>{T.company}</button></div></div><h3 style={{marginTop:16}}>{T.posts}</h3>{posts.map((p:any,i:number)=><div key={i} style={{background:"#0A1A33",borderRadius:14,padding:14,marginTop:10,display:"flex",justifyContent:"space-between"}}><b>{p.title}</b><span>❤️ {p.likes}</span></div>)}</div>{showEdit && <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.7)",display:"flex",alignItems:"center",justifyContent:"center",padding:14,zIndex:50}}><div style={{background:"#0A1A33",width:"100%",maxWidth:420,borderRadius:18,padding:18}}><h3 style={{margin:0}}>{T.edit}</h3><label style={{fontSize:12}}>{T.name}</label><input value={name} onChange={e=>setName(e.target.value)} style={{width:"100%",padding:10,borderRadius:10,border:"1px solid rgba(255,255,255,0.2)",background:"rgba(0,0,0,.35)",color:"#fff",boxSizing:"border-box",margin:"4px 0 10px"}} /><label style={{fontSize:12}}>{T.companyName}</label><input value={company} onChange={e=>setCompany(e.target.value)} style={{width:"100%",padding:10,borderRadius:10,border:"1px solid rgba(255,255,255,0.2)",background:"rgba(0,0,0,.35)",color:"#fff",boxSizing:"border-box",margin:"4px 0 10px"}} /><label style={{fontSize:12}}>{T.bio}</label><input value={bio} onChange={e=>setBio(e.target.value)} style={{width:"100%",padding:10,borderRadius:10,border:"1px solid rgba(255,255,255,0.2)",background:"rgba(0,0,0,.35)",color:"#fff",boxSizing:"border-box",margin:"4px 0 10px"}} /><button onClick={()=>setShowEdit(false)} style={{width:"100%",padding:11,borderRadius:999,border:0,background:"#1E40FF",color:"#fff",fontWeight:900,cursor:"pointer"}}>Simpan</button></div></div>}<div style={{position:"fixed",bottom:0,left:0,right:0,background:"#0A1A33",borderTop:"1px solid rgba(255,255,255,0.1)",display:"flex",justifyContent:"space-around",padding:"8px 0"}}><a href="/" style={{textAlign:"center",textDecoration:"none",color:"#fff",fontSize:11}}>🏠<div>Home</div></a><a href="/v-market" style={{textAlign:"center",textDecoration:"none",color:"#fff",fontSize:11}}>🛍️<div>Market</div></a><a href="/profile" style={{background:"#fff",color:"#111",borderRadius:12,width:44,height:32,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,fontWeight:900,textDecoration:"none"}}>+</a><a href="/v-circle" style={{textAlign:"center",textDecoration:"none",color:"#fff",fontSize:11}}>👥<div>Circle</div></a><a href="/chat" style={{textAlign:"center",textDecoration:"none",color:"#fff",fontSize:11}}>💬<div>Inbox</div></a></div></div>
 }
-export default function CompleteProfilePage(){ return (<LangProvider><ProfileInner /></LangProvider>); }
