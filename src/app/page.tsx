@@ -1,68 +1,227 @@
 "use client";
-import {useState,useEffect} from "react";
-// HOME VISUAL HP RAPIH - PERSIS GAMBAR - src/app/page.tsx - PASTE TOTAL - KUNCI HP, NO OVERFLOW
-// Visual: Header Wolf+Search+Bell+Avatar | Hero Everything Connected + Globe | Stats | 6 Modul | Share + Create 6 | Tabs | Feed | Bottom Nav
-const FLAGS:any={id:"🇮🇩",en:"🇺🇸",cn:"🇨🇳",jp:"🇯🇵",kr:"🇰🇷"};
-const D:any={
- id:{search:"Search in V-NECT...",hero1:"Everything",hero2:"Connected.",heroSub:"Business. Community. Opportunities.",heroSub2:"Grow together in the global ecosystem.",explore:"Explore V-NECT →",u:"Global Users",b:"Businesses",c:"Countries",share:"Share something in V-NECT...",create:"Create",for:"For You",fol:"Following",bus:"Business",cc:"Create Content",more:"✨ More Tools →",like:"Like",comment:"Comment",share2:"Share",follow:"Follow",following:"✓ Following",pub:"Publish →",what:"Apa yang ingin kamu bagikan?",title:"Judul post...",personal:"Personal",company:"Company",profile:"Profil",hub:"V-Hub",meet:"V-Meet",createAcc:"Create Account",signin:"Sign In",signout:"Sign Out",edit:"Edit Profil",orders:"My Orders",hi:"Halo,"},
- en:{search:"Search in V-NECT...",hero1:"Everything",hero2:"Connected.",heroSub:"Business. Community. Opportunities.",heroSub2:"Grow together in the global ecosystem.",explore:"Explore V-NECT →",u:"Global Users",b:"Businesses",c:"Countries",share:"Share something in V-NECT...",create:"Create",for:"For You",fol:"Following",bus:"Business",cc:"Create Content",more:"✨ More Tools →",like:"Like",comment:"Comment",share2:"Share",follow:"Follow",following:"✓ Following",pub:"Publish →",what:"What do you want to share?",title:"Post title...",personal:"Personal",company:"Company",profile:"Profile",hub:"V-Hub",meet:"V-Meet",createAcc:"Create Account",signin:"Sign In",signout:"Sign Out",edit:"Edit Profile",orders:"My Orders",hi:"Hi,"},
- cn:{search:"在 V-NECT 中搜索...",hero1:"一切",hero2:"互联。",heroSub:"商业。社区。机会。",heroSub2:"在全球生态中共同成长。",explore:"探索 V-NECT →",u:"全球用户",b:"企业",c:"国家",share:"在 V-NECT 分享...",create:"创建",for:"为你推荐",fol:"关注",bus:"商业",cc:"创建内容",more:"✨ 更多工具 →",like:"点赞",comment:"评论",share2:"分享",follow:"关注",following:"✓ 已关注",pub:"发布 →",what:"你想分享什么？",title:"帖子标题...",personal:"个人",company:"公司",profile:"个人资料",hub:"V-Hub",meet:"V-Meet",createAcc:"创建账号",signin:"登录",signout:"退出",edit:"编辑资料",orders:"我的订单",hi:"你好，"},
- jp:{search:"V-NECT で検索...",hero1:"すべてが",hero2:"つながる。",heroSub:"ビジネス。コミュニティ。機会。",heroSub2:"グローバルエコシステムで共に成長。",explore:"V-NECT を探索 →",u:"グローバルユーザー",b:"企業",c:"国",share:"V-NECT で共有...",create:"作成",for:"おすすめ",fol:"フォロー中",bus:"ビジネス",cc:"コンテンツ作成",more:"✨ その他のツール →",like:"いいね",comment:"コメント",share2:"シェア",follow:"フォロー",following:"✓ フォロー中",pub:"公開 →",what:"何を共有しますか？",title:"投稿タイトル...",personal:"個人",company:"会社",profile:"プロフィール",hub:"V-Hub",meet:"V-Meet",createAcc:"アカウント作成",signin:"ログイン",signout:"ログアウト",edit:"プロフィール編集",orders:"注文",hi:"こんにちは、"},
- kr:{search:"V-NECT에서 검색...",hero1:"모든 것이",hero2:"연결됨.",heroSub:"비즈니스. 커뮤니티. 기회.",heroSub2:"글로벌 생태계에서 함께 성장.",explore:"V-NECT 탐색 →",u:"글로벌 사용자",b:"기업",c:"국가",share:"V-NECT에 공유...",create:"만들기",for:"추천",fol:"팔로잉",bus:"비즈니스",cc:"콘텐츠 만들기",more:"✨ 추가 도구 →",like:"좋아요",comment:"댓글",share2:"공유",follow:"팔로우",following:"✓ 팔로잉",pub:"게시 →",what:"무엇을 공유하고 싶나요?",title:"게시물 제목...",personal:"개인",company:"회사",profile:"프로필",hub:"V-Hub",meet:"V-Meet",createAcc:"계정 만들기",signin:"로그인",signout:"로그아웃",edit:"프로필 편집",orders:"내 주문",hi:"안녕하세요,"}};
-const MODS=[
- {n:"V-Market",e:"🛒",href:"/v-market"},{n:"V-Meet",e:"🎥",href:"/v-meet"},{n:"V-Circle",e:"👥",href:"/v-circle"},
- {n:"V-Business",e:"💼",href:"/v-hub"},{n:"V-Hub",e:"🚀",href:"/v-hub"},{n:"V-Chat",e:"💬",href:"/v-chat"}];
-export default function HomeVisualHP(){
- const [lg,setLg]=useState("id"); const [q,setQ]=useState(""); const [tab,setTab]=useState("For You");
- const [showCreate,setShowCreate]=useState(false); const [cType,setCType]=useState("Post");
- const [t1,setT1]=useState(""); const [t2,setT2]=useState(""); const [idn,setIdn]=useState("Personal");
- const [inS,setInS]=useState(false); const [showSignIn,setShowSignIn]=useState(false); const [em,setEm]=useState(""); const [pw,setPw]=useState(""); const [showPw,setShowPw]=useState(false); const [err,setErr]=useState(""); // FIX SIGN OUT: default tamu, jangan true - biar refresh gak auto Sign In const [showProf,setShowProf]=useState(false); const [showFlags,setShowFlags]=useState(false);
- const [posts,setPosts]=useState([
-  {id:1,owner:"V-MECT",ver:true,time:"2h ago • Global",title:"🚀 The future is connected. Join the V-NECT ecosystem today!!",tags:"#VNECT #GlobalBusiness #Innovation #Together...",img:"https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80",likes:12400,liked:false,fo:false,cm:842,sh:1200,nc:"",sc:false},
-  {id:2,owner:"V-Market",ver:true,time:"4h ago • Marketplace",title:"Premium Business Products",sub:"Upgrade Your Business with V-NECT Marketplace",img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80",likes:890,liked:false,fo:false,cm:120,sh:45,nc:"",sc:false,hot:true},
-  {id:3,owner:"PT Kopi Gayo",ver:false,time:"2j lalu • Company",title:"Kopi Gayo Panen Baru — Sample Gratis",sub:"Arabica Gayo single origin. Siapa mau sample 100gr?",img:"https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=800&q=80",likes:124,liked:false,fo:false,cm:18,sh:9,nc:"",sc:false}] as any[]);
- const T=D[lg]||D.id;
- useEffect(()=>{try{const s=localStorage.getItem("vnect-lang"); if(s&&D[s]) setLg(s); const a=localStorage.getItem("vnect-auth"); if(a==="in") setInS(true); else if(a==="out") setInS(false); else setInS(false);}catch(e){}},[]);
- function doSignIn(){ setShowSignIn(true); setShowProf(false); setErr(""); }
- function doLogin(){ if(!em.includes("@")){ setErr("Email belum bener — contoh: johan@email.com"); return; } if(pw.length<6){ setErr("Password minimal 6 karakter"); return; } setInS(true); try{localStorage.setItem("vnect-auth","in"); localStorage.setItem("vnect-user",em);}catch(e){} setShowSignIn(false); setErr(""); alert("Sign In berhasil. Selamat datang, "+em+"!"); }
- function goRegister(){ setShowSignIn(false); window.location.href="/register"; }
- function doSignOut(){ setInS(false); try{localStorage.setItem("vnect-auth","out"); localStorage.removeItem("vnect-user");}catch(e){} alert("Sign Out berhasil. Sampai jumpa! Refresh pun tetap Sign Out."); setShowProf(false); }
- function setL(l:string){setLg(l); try{localStorage.setItem("vnect-lang",l);}catch(e){} setShowFlags(false);}
- function pub(){ if(!t2.trim()) return alert("Isi dulu yang mau dibagikan"); setPosts([{id:Date.now(),owner:idn==="Personal"?"Johan Wijay":"V-NECT Global",ver:false,time:"Baru saja • Global",title:t2,sub:t1||cType,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80",likes:0,liked:false,fo:false,cm:0,sh:0,nc:"",sc:false},...posts]); setT1(""); setT2(""); setShowCreate(false); }
- const fil=posts.filter(p=>(p.title+" "+(p.sub||"")+" "+p.owner).toLowerCase().includes(q.toLowerCase()));
- return <div style={{background:"#040B1E",minHeight:"100vh",color:"#fff",fontFamily:"system-ui",boxSizing:"border-box",width:"100%",maxWidth:"100vw",overflowX:"hidden",paddingBottom:84,position:"relative"}}>
-  {/* HEADER - persis gambar: Wolf + Search + Bell 12 + Avatar + Bendera */}
-  <div style={{maxWidth:1100,margin:"0 auto",padding:"10px 12px",display:"flex",alignItems:"center",gap:8}}>
-   <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}><img src="/images/V-NECT-logo.png" style={{width:38,height:38,objectFit:"contain"}} alt="V-NECT" onError={(e:any)=>{e.currentTarget.style.display="none";}} /><span style={{fontSize:28}}>🐺</span><b style={{fontSize:19,letterSpacing:.5}}>V-NECT</b></div>
-   <div style={{flex:1,display:"flex",alignItems:"center",gap:6,background:"rgba(255,255,255,0.08)",border:"1px solid rgba(0,207,255,0.3)",borderRadius:999,padding:"8px 12px",minWidth:0}}><span>🔍</span><input value={q} onChange={e=>setQ(e.target.value)} placeholder={T.search} style={{flex:1,background:"transparent",border:0,outline:"none",color:"#fff",fontSize:13,minWidth:0}} /></div>
-   <button onClick={()=>alert("Notifikasi: 12 baru — ada order + chat + undangan Meet")} style={{background:"transparent",border:0,cursor:"pointer",fontSize:22,position:"relative",flexShrink:0}}>🔔<span style={{position:"absolute",top:-4,right:-4,background:"#FE2C55",color:"#fff",fontSize:9,fontWeight:900,borderRadius:999,padding:"2px 5px"}}>12</span></button>
-   <button onClick={()=>setShowProf(true)} style={{background:"transparent",border:0,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",gap:2}}><span style={{width:32,height:32,borderRadius:"50%",background:"#1E40FF",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900}}>J</span><span style={{fontSize:10}}>▼</span></button>
-   <button onClick={()=>setShowFlags(!showFlags)} style={{background:"rgba(255,255,255,0.12)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:999,width:30,height:30,cursor:"pointer",fontSize:16,flexShrink:0}}>{FLAGS[lg]}</button>
-  </div>
-  {/* STATUS LOGIN - biar keliatan di HP: kalau Sign Out, muncul tombol Sign In */}
-  <div style={{maxWidth:1100,margin:"0 auto",padding:"0 12px 6px",display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{fontSize:11,opacity:.7}}>{inS?"✅ Sign In sebagai Johan Wijay":"👋 Kamu lagi Sign Out — klik Sign In untuk lanjut"}</span>{inS?<button onClick={doSignOut} style={{background:"#FE2C55",color:"#fff",border:0,padding:"6px 12px",borderRadius:999,fontWeight:800,cursor:"pointer",fontSize:11}}>Sign Out</button>:<button onClick={doSignIn} style={{background:"#1E40FF",color:"#fff",border:0,padding:"6px 12px",borderRadius:999,fontWeight:800,cursor:"pointer",fontSize:11}}>Sign In</button>}</div>
-  {showFlags&&<div style={{maxWidth:1100,margin:"0 auto",padding:"0 12px 8px",display:"flex",gap:6}}>{Object.entries(FLAGS).map(([k,v]:any)=>(<button key={k} onClick={()=>setL(k)} style={{background:lg===k?"#1E40FF":"rgba(255,255,255,0.12)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:999,padding:"8px 12px",fontSize:16,cursor:"pointer"}}>{v} {k.toUpperCase()}</button>))}</div>}
-  {/* HERO - persis gambar */}
-  <div style={{maxWidth:1100,margin:"0 auto",padding:"6px 12px 0",position:"relative",overflow:"hidden",borderRadius:16}}>
-   <div style={{position:"relative",zIndex:2,maxWidth:"58%"}}><h1 style={{margin:"8px 0 4px",fontSize:32,lineHeight:1.05,fontWeight:900}}>{T.hero1}<br/><span style={{color:"#00CFFF"}}>{T.hero2}</span></h1><p style={{margin:"0 0 2px",fontSize:13,fontWeight:700}}>{T.heroSub}</p><p style={{margin:"0 0 12px",fontSize:12,opacity:.7}}>{T.heroSub2}</p><button onClick={()=>document.getElementById("feed")?.scrollIntoView({behavior:"smooth"})} style={{background:"linear-gradient(90deg,#1E40FF,#00CFFF)",color:"#fff",border:0,padding:"10px 16px",borderRadius:999,fontWeight:800,cursor:"pointer",fontSize:13}}>{T.explore}</button></div>
-   <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80" style={{position:"absolute",right:0,top:0,width:"55%",height:"100%",objectFit:"cover",borderRadius:16,opacity:.9,maskImage:"linear-gradient(90deg,transparent,#000 45%)",WebkitMaskImage:"linear-gradient(90deg,transparent,#000 45%)"}} alt="globe" />
-   <div style={{display:"flex",gap:8,marginTop:14,flexWrap:"wrap",position:"relative",zIndex:2}}><div style={{flex:1,minWidth:100,background:"rgba(0,0,0,0.55)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:12,padding:"8px 10px",display:"flex",gap:8,alignItems:"center"}}><span style={{fontSize:20}}>👥</span><div><b style={{fontSize:13}}>1M+</b><div style={{fontSize:10,opacity:.7}}>{T.u}</div></div></div><div style={{flex:1,minWidth:100,background:"rgba(0,0,0,0.55)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:12,padding:"8px 10px",display:"flex",gap:8,alignItems:"center"}}><span style={{fontSize:20}}>🏢</span><div><b style={{fontSize:13}}>100K+</b><div style={{fontSize:10,opacity:.7}}>{T.b}</div></div></div><div style={{flex:1,minWidth:100,background:"rgba(0,0,0,0.55)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:12,padding:"8px 10px",display:"flex",gap:8,alignItems:"center"}}><span style={{fontSize:20}}>🌐</span><div><b style={{fontSize:13}}>150+</b><div style={{fontSize:10,opacity:.7}}>{T.c}</div></div></div></div>
-  </div>
-  {/* 6 MODUL - di HP 3x2 biar TIDAK keluar layar, di laptop 6 kolom */}
-  <div style={{maxWidth:1100,margin:"0 auto",padding:"12px 12px 0"}}><div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8}} className="mods">{MODS.map(m=>(<a key={m.n} href={m.href} style={{background:m.n==="V-Market"?"rgba(0,207,255,0.15)":"rgba(255,255,255,0.06)",border:m.n==="V-Market"?"1px solid #00CFFF":"1px solid rgba(255,255,255,0.1)",borderRadius:14,padding:"12px 6px",textAlign:"center",textDecoration:"none",color:"#fff",display:"block"}}><div style={{fontSize:22}}>{m.e}</div><div style={{fontSize:11,fontWeight:800,marginTop:4}}>{m.n}</div></a>))}</div></div>
-  {/* SHARE + CREATE - persis gambar */}
-  <div style={{maxWidth:1100,margin:"0 auto",padding:"12px 12px 0",position:"relative"}}><div style={{display:"flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.06)",border:"1px solid rgba(0,207,255,0.4)",borderRadius:999,padding:"6px 6px 6px 10px"}}><span style={{width:30,height:30,borderRadius:"50%",background:"#1E40FF",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,flexShrink:0}}>J</span><input value={t2} onChange={e=>setT2(e.target.value)} placeholder={T.share} onKeyDown={e=>{if(e.key==="Enter") pub();}} style={{flex:1,background:"transparent",border:0,outline:"none",color:"#fff",fontSize:13,minWidth:0}} /><span style={{fontSize:18,opacity:.7}}>🖼️</span><span style={{fontSize:18,opacity:.7}}>▶️</span><span style={{fontSize:18,opacity:.7}}>📄</span><button onClick={()=>setShowCreate(!showCreate)} style={{background:"linear-gradient(90deg,#1E40FF,#00CFFF)",color:"#fff",border:0,padding:"9px 14px",borderRadius:999,fontWeight:800,cursor:"pointer",fontSize:13,flexShrink:0,display:"flex",gap:4,alignItems:"center"}}>✏️ {T.create} ▼</button></div>
-   {showCreate&&<div style={{position:"absolute",right:12,top:52,zIndex:40,background:"#0A1A33",border:"1px solid rgba(0,207,255,0.4)",borderRadius:16,padding:14,width:260,boxShadow:"0 20px 40px rgba(0,0,0,0.6)"}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><b>{T.cc}</b><button onClick={()=>setShowCreate(false)} style={{background:"transparent",border:0,color:"#fff",cursor:"pointer",fontSize:16}}>✕</button></div><div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:12}}>{[{n:"Post",e:"🖼️"},{n:"Video",e:"▶️"},{n:"Article",e:"📄"},{n:"Product",e:"🛍️"},{n:"Live",e:"📡"},{n:"Event",e:"📅"}].map(x=>(<button key={x.n} onClick={()=>{setCType(x.n); setShowCreate(false); setShowCreate(true);}} style={{background:cType===x.n?"#1E40FF":"rgba(255,255,255,0.08)",color:"#fff",border:0,borderRadius:12,padding:"12px 4px",cursor:"pointer"}}><div style={{fontSize:20}}>{x.e}</div><div style={{fontSize:11,fontWeight:700,marginTop:2}}>{x.n}</div></button>))}</div><button onClick={()=>alert("More Tools: Poll, Job, Promo, Webinar, Survey")} style={{width:"100%",marginTop:10,background:"transparent",border:0,color:"#FFD700",fontWeight:800,cursor:"pointer",fontSize:13}}>{T.more}</button><div style={{marginTop:10}}><input value={t1} onChange={e=>setT1(e.target.value)} placeholder={T.title} style={{width:"100%",padding:9,borderRadius:10,background:"rgba(0,0,0,.35)",color:"#fff",border:"1px solid rgba(255,255,255,0.2)",boxSizing:"border-box"}} /><button onClick={pub} style={{width:"100%",marginTop:8,padding:10,borderRadius:999,border:0,background:"linear-gradient(90deg,#1E40FF,#00CFFF)",color:"#fff",fontWeight:900,cursor:"pointer"}}>{T.pub} — {cType} sebagai {idn}</button></div></div>}
-  </div>
-  {/* TABS */}
-  <div style={{maxWidth:1100,margin:"0 auto",padding:"12px 12px 0",display:"flex",gap:8,flexWrap:"wrap"}}><button onClick={()=>setTab("For You")} style={{background:tab==="For You"?"#1E40FF":"rgba(255,255,255,0.08)",color:"#fff",border:0,padding:"9px 16px",borderRadius:999,fontWeight:800,cursor:"pointer",fontSize:13}}>⭐ {T.for}</button><button onClick={()=>setTab("Following")} style={{background:tab==="Following"?"#1E40FF":"rgba(255,255,255,0.08)",color:"#fff",border:0,padding:"9px 16px",borderRadius:999,fontWeight:800,cursor:"pointer",fontSize:13}}>👤 {T.fol}</button><button onClick={()=>setTab("Business")} style={{background:tab==="Business"?"#1E40FF":"rgba(255,255,255,0.08)",color:"#fff",border:0,padding:"9px 16px",borderRadius:999,fontWeight:800,cursor:"pointer",fontSize:13}}>{T.bus}</button></div>
-  {/* FEED - persis gambar */}
-  <div id="feed" style={{maxWidth:1100,margin:"0 auto",padding:"12px 12px 0",display:"flex",flexDirection:"column",gap:14}}>{fil.map((p:any)=>(<div key={p.id} style={{background:"#0A1A33",border:"1px solid rgba(255,255,255,0.1)",borderRadius:16,overflow:"hidden"}}><div style={{display:"flex",gap:10,alignItems:"center",padding:12}}><span style={{width:40,height:40,borderRadius:"50%",background:"#1E40FF",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>🐺</span><div style={{flex:1,minWidth:0}}><b style={{fontSize:14}}>{p.owner} {p.ver&&"✔️"}</b><div style={{fontSize:11,opacity:.6}}>{p.time}</div></div><button onClick={()=>setPosts(prev=>prev.map(x=>x.id===p.id?{...x,fo:!x.fo}:x))} style={{background:p.fo?"#fff":"#1E40FF",color:p.fo?"#111":"#fff",border:"none",borderRadius:999,padding:"7px 12px",fontWeight:800,cursor:"pointer",fontSize:12,flexShrink:0}}>{p.fo?T.following:T.follow}</button><span style={{fontSize:18,opacity:.7}}>⋯</span></div><div style={{padding:"0 12px 8px"}}><b style={{fontSize:14,lineHeight:1.4}}>{p.title}</b>{p.sub&&<p style={{fontSize:13,opacity:.8,margin:"4px 0 0"}}>{p.sub}</p>}{p.tags&&<p style={{fontSize:12,color:"#00CFFF",margin:"4px 0 0"}}>{p.tags}</p>}</div><div style={{position:"relative"}}><img src={p.img} style={{width:"100%",height:220,objectFit:"cover",display:"block"}} alt="" />{p.hot&&<span style={{position:"absolute",bottom:10,right:10,background:"#F59E0B",color:"#111",padding:"6px 10px",borderRadius:999,fontSize:12,fontWeight:800}}>Hot Deal 🔥</span>}</div><div style={{display:"flex",gap:12,padding:12,flexWrap:"wrap",alignItems:"center"}}><button onClick={()=>setPosts(prev=>prev.map(x=>x.id===p.id?{...x,liked:!x.liked,likes:x.liked?x.likes-1:x.likes+1}:x))} style={{background:"none",border:"none",color:"#fff",cursor:"pointer",fontWeight:800,fontSize:13}}>{p.liked?"❤️":"🤍"} {(p.likes>=1000?(p.likes/1000).toFixed(1)+"K":p.likes)}</button><button onClick={()=>setPosts(prev=>prev.map(x=>x.id===p.id?{...x,sc:!x.sc}:x))} style={{background:"none",border:"none",color:"#fff",cursor:"pointer",fontWeight:800,fontSize:13}}>💬 {p.cm}</button><button onClick={()=>{navigator.clipboard?.writeText(p.title); alert("Link dicopy!");}} style={{background:"none",border:"none",color:"#fff",cursor:"pointer",fontWeight:800,fontSize:13}}>↗️ {(p.sh>=1000?(p.sh/1000).toFixed(1)+"K":p.sh)}</button><button onClick={()=>alert("Share: "+p.title)} style={{background:"none",border:"none",color:"#fff",cursor:"pointer",fontWeight:800,fontSize:13,marginLeft:"auto"}}>↗️ {T.share2}</button></div>{p.sc&&<div style={{padding:"0 12px 12px"}}><div style={{display:"flex",gap:8}}><input value={p.nc} onChange={e=>setPosts(prev=>prev.map(x=>x.id===p.id?{...x,nc:e.target.value}:x))} placeholder="Tulis comment..." style={{flex:1,padding:9,borderRadius:999,border:"1px solid rgba(255,255,255,0.2)",background:"rgba(255,255,255,0.08)",color:"#fff",outline:"none",minWidth:0}} /><button onClick={()=>{if(!p.nc.trim()) return; setPosts(prev=>prev.map(x=>x.id===p.id?{...x,cm:typeof x.cm==="number"?x.cm+1:x.cm,nc:""}:x)); alert("Comment terkirim!");}} style={{background:"#1E40FF",color:"#fff",border:"none",borderRadius:999,padding:"9px 14px",fontWeight:800,cursor:"pointer"}}>Kirim</button></div></div>}</div>))}</div>
-  {/* MODAL SIGN IN - EMAIL + PASSWORD - BUKAN LANGSUNG MASUK */}
-  {showSignIn&&<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.8)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:80,padding:14}}><div style={{background:"#0A1A33",width:"100%",maxWidth:420,borderRadius:18,padding:20}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><b style={{fontSize:18}}>🔐 Sign In — V-NECT</b><button onClick={()=>setShowSignIn(false)} style={{border:0,background:"rgba(255,255,255,.15)",color:"#fff",borderRadius:999,width:30,height:30,cursor:"pointer"}}>✕</button></div><p style={{fontSize:12,opacity:.7,margin:"6px 0 0"}}>Masuk pakai Email + Password. Belum punya akun? Buat dulu di bawah.</p><label style={{display:"block",fontSize:12,fontWeight:700,marginTop:14}}>Email</label><input value={em} onChange={e=>{setEm(e.target.value); setErr("");}} placeholder="contoh: johan@email.com" inputMode="email" style={{width:"100%",padding:12,borderRadius:10,background:"rgba(0,0,0,.35)",color:"#fff",border:"1px solid rgba(255,255,255,0.2)",boxSizing:"border-box",marginTop:6}} /><label style={{display:"block",fontSize:12,fontWeight:700,marginTop:12}}>Password</label><div style={{display:"flex",gap:6,marginTop:6}}><input value={pw} onChange={e=>{setPw(e.target.value); setErr("");}} type={showPw?"text":"password"} placeholder="Minimal 6 karakter" style={{flex:1,padding:12,borderRadius:10,background:"rgba(0,0,0,.35)",color:"#fff",border:"1px solid rgba(255,255,255,0.2)",minWidth:0}} /><button onClick={()=>setShowPw(!showPw)} style={{background:"rgba(255,255,255,0.12)",color:"#fff",border:0,padding:"10px 12px",borderRadius:10,cursor:"pointer"}}>{showPw?"🙈":"👁️"}</button></div>{err&&<div style={{background:"#FE2C55",color:"#fff",padding:"9px 12px",borderRadius:10,marginTop:10,fontSize:12,fontWeight:700}}>⚠️ {err}</div>}<button onClick={doLogin} style={{width:"100%",marginTop:14,padding:12,borderRadius:999,border:0,background:"linear-gradient(90deg,#1E40FF,#00CFFF)",color:"#fff",fontWeight:900,cursor:"pointer"}}>Sign In →</button><div style={{display:"flex",justifyContent:"space-between",marginTop:10}}><button onClick={()=>alert("Link reset password dikirim ke email kamu (cek inbox)")} style={{background:"none",border:0,color:"#00CFFF",cursor:"pointer",fontSize:12}}>Lupa Password?</button><button onClick={goRegister} style={{background:"none",border:0,color:"#D4AF37",cursor:"pointer",fontSize:12,fontWeight:800}}>Belum punya akun? Create Account →</button></div><div style={{textAlign:"center",fontSize:11,opacity:.6,marginTop:12}}>Akun tes di HP: email apa aja (harus ada @) + password 6+ karakter<br/>Contoh: johan@email.com / 123456</div></div></div>}
-  {/* PROFIL SHEET - tersimpan di bawah, klik baru muncul */}
-  {showProf&&<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.7)",display:"flex",alignItems:"flex-end",justifyContent:"center",zIndex:60}} onClick={()=>setShowProf(false)}><div onClick={e=>e.stopPropagation()} style={{background:"#0A1A33",width:"100%",maxWidth:520,borderRadius:"20px 20px 0 0",padding:18}}><div style={{display:"flex",justifyContent:"space-between"}}><b>👤 {T.profile}</b><button onClick={()=>setShowProf(false)} style={{border:0,background:"rgba(255,255,255,.15)",color:"#fff",borderRadius:999,width:30,height:30,cursor:"pointer"}}>✕</button></div><div style={{display:"flex",gap:10,alignItems:"center",marginTop:12}}><span style={{width:56,height:56,borderRadius:"50%",background:"#1E40FF",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:22}}>J</span><div><b>{T.hi} Johan Wijay</b><div style={{fontSize:12,opacity:.6}}>Operations Manager • Indonesia Verified • ★ Premium</div></div></div><div style={{marginTop:14}}><b style={{fontSize:12,opacity:.7}}>AKUN AKTIF — klik untuk ganti:</b><div style={{display:"flex",gap:8,marginTop:8}}><button onClick={()=>setIdn("Personal")} style={{flex:1,padding:12,borderRadius:12,border:idn==="Personal"?"2px solid #00CFFF":"1px solid rgba(255,255,255,0.2)",background:idn==="Personal"?"rgba(0,207,255,0.12)":"transparent",color:"#fff",fontWeight:900,cursor:"pointer"}}>👤 {T.personal}<br/><span style={{fontSize:11,opacity:.7}}>Johan Wijay</span></button><button onClick={()=>setIdn("Company")} style={{flex:1,padding:12,borderRadius:12,border:idn==="Company"?"2px solid #00CFFF":"1px solid rgba(255,255,255,0.2)",background:idn==="Company"?"rgba(0,207,255,0.12)":"transparent",color:"#fff",fontWeight:900,cursor:"pointer"}}>🏢 {T.company}<br/><span style={{fontSize:11,opacity:.7}}>V-NECT Global</span></button></div></div><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:14}}><a href="/v-hub" style={{background:"#1E40FF",color:"#fff",textDecoration:"none",padding:12,borderRadius:12,textAlign:"center",fontWeight:800}}>🤝 {T.hub}</a><a href="/v-meet" style={{background:"rgba(255,255,255,0.12)",color:"#fff",textDecoration:"none",padding:12,borderRadius:12,textAlign:"center",fontWeight:800}}>📹 {T.meet}</a><a href="/complete-profile" style={{background:"rgba(255,255,255,0.12)",color:"#fff",textDecoration:"none",padding:12,borderRadius:12,textAlign:"center",fontWeight:800}}>✏️ {T.edit}</a><a href="/v-market" style={{background:"rgba(255,255,255,0.12)",color:"#fff",textDecoration:"none",padding:12,borderRadius:12,textAlign:"center",fontWeight:800}}>📦 {T.orders}</a></div>{inS?<button onClick={doSignOut} style={{width:"100%",marginTop:12,padding:12,borderRadius:999,border:0,background:"#FE2C55",color:"#fff",fontWeight:900,cursor:"pointer"}}>{T.signout}</button>:<div style={{display:"flex",gap:8,marginTop:12}}><button onClick={()=>{doSignIn(); setShowProf(false);}} style={{flex:1,padding:12,borderRadius:999,border:0,background:"#1E40FF",color:"#fff",fontWeight:900,cursor:"pointer"}}>{T.signin}</button><a href="/register" style={{flex:1,padding:12,borderRadius:999,background:"#D4AF37",color:"#111",textAlign:"center",textDecoration:"none",fontWeight:900}}>{T.createAcc}</a></div>}</div></div>}
-  {/* BOTTOM NAV - persis gambar: Home / Market / + / Circle / Inbox 12 - PLUS Hub di Profil */}
-  <div style={{position:"fixed",bottom:0,left:0,right:0,background:"#0A1A33",borderTop:"1px solid rgba(255,255,255,0.1)",display:"flex",justifyContent:"space-around",padding:"8px 0",zIndex:100}}><a href="/" style={{textAlign:"center",textDecoration:"none",color:"#00CFFF",fontSize:11}}>🏠<div>Home</div></a><a href="/v-market" style={{textAlign:"center",textDecoration:"none",color:"#fff",fontSize:11}}>🛍️<div>Market</div></a><button onClick={()=>setShowCreate(true)} style={{background:"#fff",color:"#111",border:0,borderRadius:999,width:44,height:44,fontSize:24,fontWeight:900,cursor:"pointer",marginTop:-18,boxShadow:"0 4px 16px rgba(0,207,255,0.5)"}}>+</button><a href="/v-circle" style={{textAlign:"center",textDecoration:"none",color:"#fff",fontSize:11}}>👥<div>Circle</div></a><a href="/v-chat" style={{textAlign:"center",textDecoration:"none",color:"#fff",fontSize:11,position:"relative"}}>💬<span style={{position:"absolute",top:-4,right:-2,background:"#FE2C55",color:"#fff",fontSize:8,fontWeight:900,borderRadius:999,padding:"1px 4px"}}>12</span><div>Inbox</div></a></div>
-  <style>{`*{box-sizing:border-box!important;} html,body{margin:0;padding:0;overflow-x:hidden!important;max-width:100vw!important;} img{max-width:100%!important;} @media(max-width:800px){ .mods{grid-template-columns:repeat(3,1fr)!important;} } @media(min-width:801px){ .mods{grid-template-columns:repeat(6,1fr)!important;} }`}</style>
- </div>}
+import { useState, useEffect } from "react";
+
+// HOME RAPIH FINAL - src/app/page.tsx - PASTE TOTAL
+// RAPIH: Sign In DIPISAH ke src/app/signin/page.tsx, bukan di sini lagi
+// Jadi di page.tsx ini TIDAK ADA lagi doSignIn yang manggil setShowProf
+
+const FLAGS: any = { id: "🇮🇩", en: "🇺🇸", cn: "🇨🇳", jp: "🇯🇵", kr: "🇰🇷" };
+const D: any = {
+  id: { search: "Search in V-NECT...", hero1: "Everything", hero2: "Connected.", sub: "Business. Community. Opportunities.", sub2: "Grow together in the global ecosystem.", explore: "Explore V-NECT →", u: "Global Users", b: "Businesses", c: "Countries", share: "Share something in V-NECT...", create: "Create", for: "For You", fol: "Following", bus: "Business", cc: "Create Content", more: "More Tools", like: "Like", comment: "Comment", share2: "Share", follow: "Follow", following: "Following", pub: "Publish", what: "Apa yang ingin kamu bagikan?", title: "Judul post...", personal: "Personal", company: "Company", profile: "Profil", hub: "V-Hub", meet: "V-Meet", createAcc: "Create Account", signin: "Sign In", signout: "Sign Out", edit: "Edit Profil", orders: "My Orders", hi: "Halo," },
+  en: { search: "Search in V-NECT...", hero1: "Everything", hero2: "Connected.", sub: "Business. Community. Opportunities.", sub2: "Grow together in the global ecosystem.", explore: "Explore V-NECT →", u: "Global Users", b: "Businesses", c: "Countries", share: "Share something in V-NECT...", create: "Create", for: "For You", fol: "Following", bus: "Business", cc: "Create Content", more: "More Tools", like: "Like", comment: "Comment", share2: "Share", follow: "Follow", following: "Following", pub: "Publish", what: "What do you want to share?", title: "Post title...", personal: "Personal", company: "Company", profile: "Profile", hub: "V-Hub", meet: "V-Meet", createAcc: "Create Account", signin: "Sign In", signout: "Sign Out", edit: "Edit Profile", orders: "My Orders", hi: "Hi," },
+  cn: { search: "Search in V-NECT...", hero1: "Everything", hero2: "Connected.", sub: "Business. Community. Opportunities.", sub2: "Grow together in the global ecosystem.", explore: "Explore V-NECT →", u: "Global Users", b: "Businesses", c: "Countries", share: "Share something in V-NECT...", create: "Create", for: "For You", fol: "Following", bus: "Business", cc: "Create Content", more: "More Tools", like: "Like", comment: "Comment", share2: "Share", follow: "Follow", following: "Following", pub: "Publish", what: "What do you want to share?", title: "Post title...", personal: "Personal", company: "Company", profile: "Profile", hub: "V-Hub", meet: "V-Meet", createAcc: "Create Account", signin: "Sign In", signout: "Sign Out", edit: "Edit Profile", orders: "My Orders", hi: "Hi," },
+  jp: { search: "Search in V-NECT...", hero1: "Everything", hero2: "Connected.", sub: "Business. Community. Opportunities.", sub2: "Grow together in the global ecosystem.", explore: "Explore V-NECT →", u: "Global Users", b: "Businesses", c: "Countries", share: "Share something in V-NECT...", create: "Create", for: "For You", fol: "Following", bus: "Business", cc: "Create Content", more: "More Tools", like: "Like", comment: "Comment", share2: "Share", follow: "Follow", following: "Following", pub: "Publish", what: "What do you want to share?", title: "Post title...", personal: "Personal", company: "Company", profile: "Profile", hub: "V-Hub", meet: "V-Meet", createAcc: "Create Account", signin: "Sign In", signout: "Sign Out", edit: "Edit Profile", orders: "My Orders", hi: "Hi," },
+  kr: { search: "Search in V-NECT...", hero1: "Everything", hero2: "Connected.", sub: "Business. Community. Opportunities.", sub2: "Grow together in the global ecosystem.", explore: "Explore V-NECT →", u: "Global Users", b: "Businesses", c: "Countries", share: "Share something in V-NECT...", create: "Create", for: "For You", fol: "Following", bus: "Business", cc: "Create Content", more: "More Tools", like: "Like", comment: "Comment", share2: "Share", follow: "Follow", following: "Following", pub: "Publish", what: "What do you want to share?", title: "Post title...", personal: "Personal", company: "Company", profile: "Profile", hub: "V-Hub", meet: "V-Meet", createAcc: "Create Account", signin: "Sign In", signout: "Sign Out", edit: "Edit Profile", orders: "My Orders", hi: "Hi," },
+};
+
+const MODS = [
+  { n: "V-Market", e: "🛒", href: "/v-market" },
+  { n: "V-Meet", e: "🎥", href: "/v-meet" },
+  { n: "V-Circle", e: "👥", href: "/v-circle" },
+  { n: "V-Business", e: "💼", href: "/v-hub" },
+  { n: "V-Hub", e: "🚀", href: "/v-hub" },
+  { n: "V-Chat", e: "💬", href: "/v-chat" },
+];
+
+export default function Home() {
+  // SEMUA STATE DI SATU BLOK, RAPIH, TIDAK ADA KOMENTAR // DI TENGAH BARIS
+  const [lg, setLg] = useState("id");
+  const [q, setQ] = useState("");
+  const [tab, setTab] = useState("For You");
+  const [showCreate, setShowCreate] = useState(false);
+  const [cType, setCType] = useState("Post");
+  const [t1, setT1] = useState("");
+  const [t2, setT2] = useState("");
+  const [idn, setIdn] = useState("Personal");
+  const [inS, setInS] = useState(false);
+  const [showProf, setShowProf] = useState(false);
+  const [showFlags, setShowFlags] = useState(false);
+  const [posts, setPosts] = useState<any[]>([
+    { id: 1, owner: "V-NECT", ver: true, time: "2h ago • Global", title: "The future is connected. Join the V-NECT ecosystem today!", tags: "#VNECT #GlobalBusiness #Innovation", img: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80", likes: 12400, liked: false, fo: false, cm: 842, sh: 1200, nc: "", sc: false },
+    { id: 2, owner: "V-Market", ver: true, time: "4h ago • Marketplace", title: "Premium Business Products", sub: "Upgrade Your Business with V-NECT Marketplace", img: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80", likes: 890, liked: false, fo: false, cm: 120, sh: 45, nc: "", sc: false, hot: true },
+    { id: 3, owner: "PT Kopi Gayo", ver: false, time: "2j lalu • Company", title: "Kopi Gayo Panen Baru — Sample Gratis", sub: "Arabica Gayo single origin. Siapa mau sample 100gr?", img: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=800&q=80", likes: 124, liked: false, fo: false, cm: 18, sh: 9, nc: "", sc: false },
+  ]);
+
+  const T = D[lg] || D.id;
+
+  useEffect(() => {
+    try {
+      const s = localStorage.getItem("vnect-lang");
+      if (s && D[s]) setLg(s);
+      const a = localStorage.getItem("vnect-auth");
+      setInS(a === "in");
+    } catch (e) {}
+  }, []);
+
+  function setL(l: string) {
+    setLg(l);
+    try { localStorage.setItem("vnect-lang", l); } catch (e) {}
+    setShowFlags(false);
+  }
+
+  // SIGN IN DIPISAH: klik Sign In -> pindah ke halaman /signin, bukan popup di sini
+  function goSignIn() {
+    window.location.href = "/signin";
+  }
+
+  function goRegister() {
+    window.location.href = "/register";
+  }
+
+  function doSignOut() {
+    setInS(false);
+    try {
+      localStorage.setItem("vnect-auth", "out");
+      localStorage.removeItem("vnect-user");
+    } catch (e) {}
+    setShowProf(false);
+    alert("Sign Out berhasil. Refresh pun tetap Sign Out.");
+  }
+
+  function pub() {
+    if (!t2.trim()) return alert("Isi dulu yang mau dibagikan");
+    setPosts([{ id: Date.now(), owner: idn === "Personal" ? "Johan Wijay" : "V-NECT Global", ver: false, time: "Baru saja • Global", title: t2, sub: t1 || cType, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80", likes: 0, liked: false, fo: false, cm: 0, sh: 0, nc: "", sc: false }, ...posts]);
+    setT1("");
+    setT2("");
+    setShowCreate(false);
+  }
+
+  const fil = posts.filter((p: any) => (p.title + " " + (p.sub || "") + " " + p.owner).toLowerCase().includes(q.toLowerCase()));
+
+  return (
+    <div style={{ background: "#040B1E", minHeight: "100vh", color: "#fff", fontFamily: "system-ui", boxSizing: "border-box", width: "100%", maxWidth: "100vw", overflowX: "hidden", paddingBottom: 84 }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "10px 12px", display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+          <span style={{ fontSize: 28 }}>🐺</span><b style={{ fontSize: 19 }}>V-NECT</b>
+        </div>
+        <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(0,207,255,0.3)", borderRadius: 999, padding: "8px 12px", minWidth: 0 }}>
+          <span>🔍</span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} style={{ flex: 1, background: "transparent", border: 0, outline: "none", color: "#fff", fontSize: 13, minWidth: 0 }} />
+        </div>
+        <button onClick={() => alert("Notifikasi: 12 baru")} style={{ background: "transparent", border: 0, cursor: "pointer", fontSize: 22, position: "relative", flexShrink: 0 }}>🔔<span style={{ position: "absolute", top: -4, right: -4, background: "#FE2C55", color: "#fff", fontSize: 9, fontWeight: 900, borderRadius: 999, padding: "2px 5px" }}>12</span></button>
+        <button onClick={() => setShowProf(true)} style={{ background: "transparent", border: 0, cursor: "pointer", flexShrink: 0 }}><span style={{ width: 32, height: 32, borderRadius: "50%", background: "#1E40FF", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900 }}>J</span></button>
+        <button onClick={() => setShowFlags(!showFlags)} style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 999, width: 30, height: 30, cursor: "pointer", fontSize: 16, flexShrink: 0 }}>{FLAGS[lg]}</button>
+      </div>
+
+      {showFlags && (
+        <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 12px 8px", display: "flex", gap: 6 }}>
+          {Object.entries(FLAGS).map(([k, v]: any) => (
+            <button key={k} onClick={() => setL(k)} style={{ background: lg === k ? "#1E40FF" : "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 999, padding: "8px 12px", fontSize: 16, cursor: "pointer" }}>{v} {k.toUpperCase()}</button>
+          ))}
+        </div>
+      )}
+
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 12px 6px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontSize: 11, opacity: 0.7 }}>{inS ? "Sign In sebagai Johan Wijay" : "Kamu lagi Sign Out"}</span>
+        {inS ? (
+          <button onClick={doSignOut} style={{ background: "#FE2C55", color: "#fff", border: 0, padding: "6px 12px", borderRadius: 999, fontWeight: 800, cursor: "pointer", fontSize: 11 }}>Sign Out</button>
+        ) : (
+          <button onClick={goSignIn} style={{ background: "#1E40FF", color: "#fff", border: 0, padding: "6px 12px", borderRadius: 999, fontWeight: 800, cursor: "pointer", fontSize: 11 }}>Sign In</button>
+        )}
+      </div>
+
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "6px 12px 0" }}>
+        <h1 style={{ margin: "8px 0 4px", fontSize: 32, lineHeight: 1.05, fontWeight: 900 }}>{T.hero1}<br /><span style={{ color: "#00CFFF" }}>{T.hero2}</span></h1>
+        <p style={{ margin: "0 0 2px", fontSize: 13, fontWeight: 700 }}>{T.sub}</p>
+        <p style={{ margin: "0 0 12px", fontSize: 12, opacity: 0.7 }}>{T.sub2}</p>
+        <button onClick={() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" })} style={{ background: "linear-gradient(90deg,#1E40FF,#00CFFF)", color: "#fff", border: 0, padding: "10px 16px", borderRadius: 999, fontWeight: 800, cursor: "pointer", fontSize: 13 }}>{T.explore}</button>
+        <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+          <div style={{ flex: 1, minWidth: 100, background: "rgba(0,0,0,0.55)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 12, padding: "8px 10px" }}><b>1M+</b><div style={{ fontSize: 10, opacity: 0.7 }}>{T.u}</div></div>
+          <div style={{ flex: 1, minWidth: 100, background: "rgba(0,0,0,0.55)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 12, padding: "8px 10px" }}><b>100K+</b><div style={{ fontSize: 10, opacity: 0.7 }}>{T.b}</div></div>
+          <div style={{ flex: 1, minWidth: 100, background: "rgba(0,0,0,0.55)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 12, padding: "8px 10px" }}><b>150+</b><div style={{ fontSize: 10, opacity: 0.7 }}>{T.c}</div></div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "12px 12px 0" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 8 }} className="mods">
+          {MODS.map((m) => (
+            <a key={m.n} href={m.href} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 14, padding: "12px 6px", textAlign: "center", textDecoration: "none", color: "#fff", display: "block" }}><div style={{ fontSize: 22 }}>{m.e}</div><div style={{ fontSize: 11, fontWeight: 800, marginTop: 4 }}>{m.n}</div></a>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "12px 12px 0" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(0,207,255,0.4)", borderRadius: 999, padding: "6px 6px 6px 10px" }}>
+          <span style={{ width: 30, height: 30, borderRadius: "50%", background: "#1E40FF", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, flexShrink: 0 }}>J</span>
+          <input value={t2} onChange={(e) => setT2(e.target.value)} placeholder={T.share} onKeyDown={(e) => { if (e.key === "Enter") pub(); }} style={{ flex: 1, background: "transparent", border: 0, outline: "none", color: "#fff", fontSize: 13, minWidth: 0 }} />
+          <button onClick={() => setShowCreate(!showCreate)} style={{ background: "linear-gradient(90deg,#1E40FF,#00CFFF)", color: "#fff", border: 0, padding: "9px 14px", borderRadius: 999, fontWeight: 800, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>Create</button>
+        </div>
+        {showCreate && (
+          <div style={{ background: "#0A1A33", border: "1px solid rgba(0,207,255,0.4)", borderRadius: 16, padding: 14, marginTop: 10 }}>
+            <b>{T.cc}</b>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 12 }}>
+              {[{ n: "Post", e: "🖼️" }, { n: "Video", e: "▶️" }, { n: "Article", e: "📄" }, { n: "Product", e: "🛍️" }, { n: "Live", e: "📡" }, { n: "Event", e: "📅" }].map((x) => (
+                <button key={x.n} onClick={() => setCType(x.n)} style={{ background: cType === x.n ? "#1E40FF" : "rgba(255,255,255,0.08)", color: "#fff", border: 0, borderRadius: 12, padding: "12px 4px", cursor: "pointer" }}><div style={{ fontSize: 20 }}>{x.e}</div><div style={{ fontSize: 11, fontWeight: 700 }}>{x.n}</div></button>
+              ))}
+            </div>
+            <input value={t1} onChange={(e) => setT1(e.target.value)} placeholder={T.title} style={{ width: "100%", padding: 9, borderRadius: 10, background: "rgba(0,0,0,.35)", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", boxSizing: "border-box", marginTop: 10 }} />
+            <button onClick={pub} style={{ width: "100%", marginTop: 8, padding: 10, borderRadius: 999, border: 0, background: "linear-gradient(90deg,#1E40FF,#00CFFF)", color: "#fff", fontWeight: 900, cursor: "pointer" }}>{T.pub} — {cType} sebagai {idn}</button>
+          </div>
+        )}
+      </div>
+
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "12px 12px 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button onClick={() => setTab("For You")} style={{ background: tab === "For You" ? "#1E40FF" : "rgba(255,255,255,0.08)", color: "#fff", border: 0, padding: "9px 16px", borderRadius: 999, fontWeight: 800, cursor: "pointer", fontSize: 13 }}>{T.for}</button>
+        <button onClick={() => setTab("Following")} style={{ background: tab === "Following" ? "#1E40FF" : "rgba(255,255,255,0.08)", color: "#fff", border: 0, padding: "9px 16px", borderRadius: 999, fontWeight: 800, cursor: "pointer", fontSize: 13 }}>{T.fol}</button>
+        <button onClick={() => setTab("Business")} style={{ background: tab === "Business" ? "#1E40FF" : "rgba(255,255,255,0.08)", color: "#fff", border: 0, padding: "9px 16px", borderRadius: 999, fontWeight: 800, cursor: "pointer", fontSize: 13 }}>{T.bus}</button>
+      </div>
+
+      <div id="feed" style={{ maxWidth: 1100, margin: "0 auto", padding: "12px 12px 0", display: "flex", flexDirection: "column", gap: 14 }}>
+        {fil.map((p: any) => (
+          <div key={p.id} style={{ background: "#0A1A33", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, overflow: "hidden" }}>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", padding: 12 }}>
+              <span style={{ width: 40, height: 40, borderRadius: "50%", background: "#1E40FF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>🐺</span>
+              <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14 }}>{p.owner} {p.ver && "✔️"}</b><div style={{ fontSize: 11, opacity: 0.6 }}>{p.time}</div></div>
+              <button onClick={() => setPosts((prev) => prev.map((x) => x.id === p.id ? { ...x, fo: !x.fo } : x))} style={{ background: p.fo ? "#fff" : "#1E40FF", color: p.fo ? "#111" : "#fff", border: "none", borderRadius: 999, padding: "7px 12px", fontWeight: 800, cursor: "pointer", fontSize: 12, flexShrink: 0 }}>{p.fo ? T.following : T.follow}</button>
+            </div>
+            <div style={{ padding: "0 12px 8px" }}><b style={{ fontSize: 14 }}>{p.title}</b>{p.sub && <p style={{ fontSize: 13, opacity: 0.8, margin: "4px 0 0" }}>{p.sub}</p>}{p.tags && <p style={{ fontSize: 12, color: "#00CFFF", margin: "4px 0 0" }}>{p.tags}</p>}</div>
+            <img src={p.img} style={{ width: "100%", height: 220, objectFit: "cover", display: "block" }} alt="" />
+            <div style={{ display: "flex", gap: 12, padding: 12, flexWrap: "wrap" }}>
+              <button onClick={() => setPosts((prev) => prev.map((x) => x.id === p.id ? { ...x, liked: !x.liked, likes: x.liked ? x.likes - 1 : x.likes + 1 } : x))} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontWeight: 800, fontSize: 13 }}>{p.liked ? "❤️" : "🤍"} {p.likes}</button>
+              <button onClick={() => setPosts((prev) => prev.map((x) => x.id === p.id ? { ...x, sc: !x.sc } : x))} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontWeight: 800, fontSize: 13 }}>💬 {p.cm}</button>
+              <button onClick={() => { navigator.clipboard?.writeText(p.title); alert("Link dicopy!"); }} style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontWeight: 800, fontSize: 13 }}>↗️ {T.share2}</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showProf && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.7)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 60 }} onClick={() => setShowProf(false)}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: "#0A1A33", width: "100%", maxWidth: 520, borderRadius: "20px 20px 0 0", padding: 18 }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}><b>👤 {T.profile}</b><button onClick={() => setShowProf(false)} style={{ border: 0, background: "rgba(255,255,255,.15)", color: "#fff", borderRadius: 999, width: 30, height: 30, cursor: "pointer" }}>✕</button></div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 12 }}><span style={{ width: 56, height: 56, borderRadius: "50%", background: "#1E40FF", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 22 }}>J</span><div><b>{T.hi} Johan Wijay</b><div style={{ fontSize: 12, opacity: 0.6 }}>Operations Manager • Indonesia Verified</div></div></div>
+            <div style={{ marginTop: 14 }}><b style={{ fontSize: 12, opacity: 0.7 }}>AKUN AKTIF:</b>
+              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                <button onClick={() => setIdn("Personal")} style={{ flex: 1, padding: 12, borderRadius: 12, border: idn === "Personal" ? "2px solid #00CFFF" : "1px solid rgba(255,255,255,0.2)", background: idn === "Personal" ? "rgba(0,207,255,0.12)" : "transparent", color: "#fff", fontWeight: 900, cursor: "pointer" }}>👤 {T.personal}</button>
+                <button onClick={() => setIdn("Company")} style={{ flex: 1, padding: 12, borderRadius: 12, border: idn === "Company" ? "2px solid #00CFFF" : "1px solid rgba(255,255,255,0.2)", background: idn === "Company" ? "rgba(0,207,255,0.12)" : "transparent", color: "#fff", fontWeight: 900, cursor: "pointer" }}>🏢 {T.company}</button>
+              </div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
+              <a href="/v-hub" style={{ background: "#1E40FF", color: "#fff", textDecoration: "none", padding: 12, borderRadius: 12, textAlign: "center", fontWeight: 800 }}>🤝 {T.hub}</a>
+              <a href="/v-meet" style={{ background: "rgba(255,255,255,0.12)", color: "#fff", textDecoration: "none", padding: 12, borderRadius: 12, textAlign: "center", fontWeight: 800 }}>📹 {T.meet}</a>
+              <a href="/complete-profile" style={{ background: "rgba(255,255,255,0.12)", color: "#fff", textDecoration: "none", padding: 12, borderRadius: 12, textAlign: "center", fontWeight: 800 }}>✏️ {T.edit}</a>
+              <a href="/v-market" style={{ background: "rgba(255,255,255,0.12)", color: "#fff", textDecoration: "none", padding: 12, borderRadius: 12, textAlign: "center", fontWeight: 800 }}>📦 {T.orders}</a>
+            </div>
+            {inS ? (
+              <button onClick={doSignOut} style={{ width: "100%", marginTop: 12, padding: 12, borderRadius: 999, border: 0, background: "#FE2C55", color: "#fff", fontWeight: 900, cursor: "pointer" }}>{T.signout}</button>
+            ) : (
+              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                <button onClick={goSignIn} style={{ flex: 1, padding: 12, borderRadius: 999, border: 0, background: "#1E40FF", color: "#fff", fontWeight: 900, cursor: "pointer" }}>{T.signin}</button>
+                <button onClick={goRegister} style={{ flex: 1, padding: 12, borderRadius: 999, background: "#D4AF37", color: "#111", fontWeight: 900, cursor: "pointer", border: 0 }}>{T.createAcc}</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#0A1A33", borderTop: "1px solid rgba(255,255,255,0.1)", display: "flex", justifyContent: "space-around", padding: "8px 0", zIndex: 100 }}>
+        <a href="/" style={{ textAlign: "center", textDecoration: "none", color: "#00CFFF", fontSize: 11 }}>🏠<div>Home</div></a>
+        <a href="/v-market" style={{ textAlign: "center", textDecoration: "none", color: "#fff", fontSize: 11 }}>🛍️<div>Market</div></a>
+        <button onClick={() => setShowCreate(true)} style={{ background: "#fff", color: "#111", border: 0, borderRadius: 999, width: 44, height: 44, fontSize: 24, fontWeight: 900, cursor: "pointer", marginTop: -18 }}>+</button>
+        <a href="/v-circle" style={{ textAlign: "center", textDecoration: "none", color: "#fff", fontSize: 11 }}>👥<div>Circle</div></a>
+        <a href="/v-chat" style={{ textAlign: "center", textDecoration: "none", color: "#fff", fontSize: 11 }}>💬<div>Inbox</div></a>
+      </div>
+      <style>{`*{box-sizing:border-box!important;} html,body{overflow-x:hidden!important;max-width:100vw!important;} img{max-width:100%!important;} @media(max-width:800px){ .mods{grid-template-columns:repeat(3,1fr)!important;} }`}</style>
+    </div>
+  );
+}
