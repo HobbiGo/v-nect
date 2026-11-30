@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 const FEED0 = [
   { id:1, name:"Johan Wijay", role:"Owner • Baru saja", text:"hello join ya 🚀", img:"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80", product:"https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1000&q=80", price:"Hubungi", likes:0, comments:0 },
   { id:2, name:"Andi Saputra", role:"Supplier • Batik", text:"Batik Tulis Solo — Ready Stock! Bulk order welcome.", img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80", product:"https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800&q=80", price:"Rp 185.000", likes:128, comments:12 },
-];
+]; 
 export default function HomeKeren(){
   const { lang, setLang } = useLang();
   const [isLogin,setIsLogin]=useState(true);
